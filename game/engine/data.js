@@ -109,13 +109,13 @@
       desc: '换下的羽毛是珍贵材料',
     },
     panda: {
-      name: '熊猫', icon: '🐼', cost: 9000, level: 7,
-      product: '竹笋', productIcon: '🎋', productMs: 50 * MINUTE, productSell: 2000, token: 5,
+      name: '熊猫', icon: '🐼', cost: 14000, level: 7,
+      product: '竹笋', productIcon: '🎋', productMs: 50 * MINUTE, productSell: 2400, token: 6,
       desc: '吃竹子，也帮你种竹子',
     },
     deer: {
       name: '小鹿', icon: '🦌', cost: 20000, level: 7,
-      product: '鹿茸', productIcon: '🌿', productMs: 75 * MINUTE, productSell: 3600, token: 8,
+      product: '鹿茸', productIcon: '🌿', productMs: 75 * MINUTE, productSell: 4200, token: 8,
       desc: '珍贵药材，要耐心等',
     },
     dragon: {
@@ -278,19 +278,19 @@
     },
     {
       id: 'popcorn', name: '爆米花', icon: '🍿', need: { corn: 3 }, ms: 2 * MINUTE,
-      cost: 60, sell: 320, desc: '3 玉米 → 1 爆米花',
+      cost: 60, sell: 364, desc: '3 玉米 → 1 爆米花',
     },
     {
       id: 'ketchup', name: '番茄酱', icon: '🥫', need: { tomato: 3 }, ms: 4 * MINUTE,
-      cost: 150, sell: 850, desc: '3 番茄 → 1 番茄酱',
+      cost: 150, sell: 1000, desc: '3 番茄 → 1 番茄酱',
     },
     {
-      id: 'pie', name: '南瓜派', icon: '🥧', need: { pumpkin: 2 }, ms: 8 * MINUTE,
-      cost: 400, sell: 2100, desc: '2 南瓜 → 1 南瓜派',
+      id: 'pie', name: '南瓜派', icon: '🥧', need: { pumpkin: 2 }, ms: 10 * MINUTE,
+      cost: 400, sell: 2440, desc: '2 南瓜 → 1 南瓜派',
     },
     {
-      id: 'jam', name: '星星果酱', icon: '🍯', need: { star: 2 }, ms: 15 * MINUTE,
-      cost: 1000, sell: 6200, desc: '2 星星果 → 1 果酱',
+      id: 'jam', name: '星星果酱', icon: '🍯', need: { star: 2 }, ms: 12 * MINUTE,
+      cost: 1000, sell: 6680, desc: '2 星星果 → 1 果酱',
     },
   ];
 

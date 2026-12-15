@@ -1579,6 +1579,42 @@ try {
             Math.min(cSpr, cAut) < Math.max(pAut, pSpr),
     '两种作物应各有优势季节，不能一边倒');
 
+  // ========== 数值倒挂检查 ==========
+  // 回归测试：高级内容不应比低级内容更差（成本更低 / 收益更低）
+
+  // 1. 动物：等级越高，成本与收益都应递增
+  const petIdList = Object.keys(F.PETS);
+  const petStats = petIdList.map((id) => {
+    const p = F.PETS[id];
+    return { id, name: p.name, level: p.level, cost: p.cost, rate: p.productSell / (p.productMs / 60000) };
+  }).sort((a, b) => a.level - b.level || a.cost - b.cost);
+  for (let i = 1; i < petStats.length; i++) {
+    const prev = petStats[i - 1];
+    const cur = petStats[i];
+    if (cur.level > prev.level) {
+      assert.ok(cur.cost >= prev.cost,
+        '动物 ' + cur.name + '(Lv.' + cur.level + ') 成本应不低于 ' + prev.name + '(Lv.' + prev.level + ')');
+      assert.ok(cur.rate > prev.rate,
+        '动物 ' + cur.name + ' 收益应高于 ' + prev.name + '：' + cur.rate.toFixed(1) + ' vs ' + prev.rate.toFixed(1));
+    }
+  }
+
+  // 2. 加工：等级越高，每分钟净收益应越高
+  const recipeStats = F.RECIPES.map((r) => {
+    const matValue = Object.keys(r.need).reduce((a, k) => a + F.CROPS[k].sell * r.need[k], 0);
+    const cropLv = Math.max(...Object.keys(r.need).map((k) => F.CROPS[k].level));
+    return { name: r.name, lv: cropLv, rate: (r.sell - matValue) / (r.ms / 60000) };
+  }).sort((a, b) => a.lv - b.lv);
+  for (let i = 1; i < recipeStats.length; i++) {
+    const prev = recipeStats[i - 1];
+    const cur = recipeStats[i];
+    if (cur.lv > prev.lv) {
+      assert.ok(cur.rate > prev.rate,
+        '配方 ' + cur.name + '(Lv.' + cur.lv + ') 收益应高于 ' + prev.name + '(Lv.' + prev.lv + ')：' +
+        cur.rate.toFixed(1) + ' vs ' + prev.rate.toFixed(1));
+    }
+  }
+
   console.log('LOGIC OK · 全部断言通过');
 } finally {
   Date.now = RealDate;
