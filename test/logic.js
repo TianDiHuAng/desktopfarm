@@ -1517,6 +1517,36 @@ try {
   assert.strictEqual(Math.round(greenMs), Math.round(F.growMsOf(p1, s)),
     '有温室时成熟时间应等于基础时间');
 
+  // ========== 肥料恢复肥力 ==========
+  // 回归测试：restoreFertility 之前没接到 UI，肥料只能加速不能补肥力
+  s = fresh();
+  s.fertilizer = 0;
+  s.plots[0].fertility = 30;
+  assert.strictEqual(F.restoreFertility(s, 0).ok, false, '没有肥料不能补肥力');
+
+  s.fertilizer = 2;
+  const fertB4 = s.plots[0].fertility;
+  const restRes = F.restoreFertility(s, 0);
+  assert.strictEqual(restRes.ok, true, '有肥料应能补肥力：' + restRes.msg);
+  assert.ok(s.plots[0].fertility > fertB4,
+    '肥力应提升：' + fertB4 + ' → ' + s.plots[0].fertility);
+  assert.strictEqual(s.fertilizer, 1, '应消耗 1 份肥料');
+
+  // 肥力满了不能再补
+  s.plots[0].fertility = F.FERTILITY_MAX;
+  assert.strictEqual(F.restoreFertility(s, 0).ok, false, '肥力已满不能再补');
+
+  // 补肥力后产量应提高
+  s = fresh();
+  s.model = 3;
+  F.plant(s, 0, 'carrot');
+  s.plots[0].fertility = 20;
+  const lowSell = F.sellOf(s.plots[0], s, 0);
+  s.plots[0].fertility = 100;
+  const highSell = F.sellOf(s.plots[0], s, 0);
+  assert.ok(highSell > lowSell,
+    '肥力高时产量应更高：' + lowSell + ' → ' + highSell);
+
   console.log('LOGIC OK · 全部断言通过');
 } finally {
   Date.now = RealDate;

@@ -234,8 +234,6 @@
   }
 
   // ---------- 派生数据 ----------
-  function plotCount(s) { return s.land; }
-
   function modelDef(s) { return MODELS[s.model] || MODELS[1]; }
 
   // 管家等级带来的作物售价倍率
@@ -258,10 +256,6 @@
 
   function tokenPrice(s) {
     return Math.max(50, 100 - (s.model - 1) * 7);
-  }
-
-  function playerLevel(s) {
-    return 1 + Math.floor(s.exp / 100);
   }
 
   function soilOf(p) { return SOILS[p.soil] || SOILS.normal; }
@@ -1071,12 +1065,6 @@
   const GENE_MAX = 5;             // 基因最高 5 级
 
   function seedKey(crop, quality) { return crop + ':' + (quality || 'normal'); }
-
-  function seedCount(s, crop, quality) {
-    if (!s.seeds) return 0;
-    const cell = s.seeds[seedKey(crop, quality)];
-    return cell ? cell.n : 0;
-  }
 
   function seedTotal(s) {
     if (!s.seeds) return 0;
@@ -1921,17 +1909,6 @@
     { id: 'coin_big', name: '金币大袋', icon: '🤑', rarity: 'rare', give: { coin: 12000 }, desc: '12000 金币', costScale: 6 },
   ];
 
-  // 每种作物按价格分级，用于生成合理需求
-  function cropTier(crop) {
-    const c = CROPS[crop];
-    if (!c) return 1;
-    if (c.sell <= 60) return 1;
-    if (c.sell <= 200) return 2;
-    if (c.sell <= 700) return 3;
-    if (c.sell <= 3000) return 4;
-    return 5;
-  }
-
   // 每日商店：同一天固定，按日期种子生成
   function rollShop(s) {
     const day = today();
@@ -2214,10 +2191,6 @@
   }
 
   // 种植时重置浇水状态
-  function resetWater(p) {
-    p.watered = false;
-  }
-
   // ---------- 天气影响操作 ----------
   // 只有降雪会让露地作物停止生长（大风不吹倒作物，只影响产量）
   // 检查并应用天气影响（每次上线调用）
@@ -2238,12 +2211,6 @@
   }
 
   // 一块地是否被天气冻结生长
-  function plotFrozen(p) {
-    if (!p.crop) return false;
-    const w = weatherFor(today(), currentSeason());
-    return w.key === 'snow';
-  }
-
   // 作物是否因天气停止生长（降雪且没有温室）
   function growthPaused(p, s) {
     if (!p.crop) return false;
@@ -2357,16 +2324,6 @@
     return ok('施肥成功，剩余时间缩短 ' + Math.round(FERTILIZER_BOOST * 100) + '%');
   }
 
-  // 每天自然产生一些杂草（离线时补算）
-  function generateWeeds(s) {
-    const day = today();
-    if (s.lastWeedDay === day) return 0;
-    s.lastWeedDay = day;
-    const n = 1 + Math.floor(Math.random() * 3);   // 1-3 株
-    addTrash(s, 'weed', n);
-    return n;
-  }
-
   // ---------- 农场扩建 ----------
   function expansionById(id) { return EXPANSIONS.find((e) => e.id === id); }
 
@@ -2409,11 +2366,6 @@
       if ((s.stats[t.stat] || 0) >= t.need) cur = t;
     });
     return cur;
-  }
-
-  function nextTitle(s) {
-    const idx = TITLES.indexOf(currentTitle(s));
-    return TITLES[idx + 1] || null;
   }
 
   // ---------- 每日挑战 ----------
@@ -2691,8 +2643,6 @@
       desc: '星星果 + 蘑菇' },
   ];
 
-  function hybridById(id) { return HYBRIDS.find((h) => h.id === id); }
-
   // 找出某作物可以杂交出的品种
   function hybridOptions(cropA, cropB) {
     const pair = [cropA, cropB].sort().join('+');
@@ -2732,15 +2682,6 @@
 
     log(s, '杂交成功：' + h.name + '（' + h.desc + '）');
     return ok('杂交成功！解锁「' + h.name + '」');
-  }
-
-  // 开局时把所有已解锁的杂交品种注册进 CROPS
-  function syncHybrids(s) {
-    if (!s.hybrids) return;
-    Object.keys(s.hybrids).forEach((id) => {
-      const h = hybridById(id);
-      if (h && !CROPS[id]) CROPS[id] = h;
-    });
   }
 
   // ---------- 季节活动 ----------
@@ -2869,7 +2810,7 @@
     // 垃圾回收
     TRASH_TYPES: TRASH_TYPES,
     trashTotal: trashTotal, recycleTrash: recycleTrash, recycleAll: recycleAll,
-    useFertilizer: useFertilizer,
+    useFertilizer: useFertilizer, restoreFertility: restoreFertility,
     // 扩建 / 称号 / 挑战
     EXPANSIONS: EXPANSIONS,
     hasExpansion: hasExpansion,

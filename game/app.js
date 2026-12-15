@@ -56,16 +56,6 @@
     if (window.FarmSound && name) window.FarmSound.play(name);
   }
 
-  function floatText(text, x, y) {
-    const el = document.createElement('div');
-    el.className = 'float-text';
-    el.textContent = text;
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 1000);
-  }
-
   function setMode(next) {
     mode = next;
     document.body.className = 'mode-' + next + (api ? '' : ' in-browser');
@@ -1318,6 +1308,7 @@
     }).join('');
 
     const fertCount = s.fertilizer || 0;
+    // 肥料两个用途：加速生长 / 恢复肥力
     const fertTargets = s.plots.map((p, i) => ({ p, i }))
       .filter((x) => x.p.crop && !F.cropReady(x.p, s));
 
@@ -1325,6 +1316,19 @@
       const def = F.CROPS[x.p.crop];
       return `<button class="btn small" data-act="useFert" data-i="${x.i}" ${fertCount ? '' : 'disabled'}>
         ${def.icon} 第${x.i + 1}块 ${fmtMs(F.cropReadyAt(x.p, s) - Date.now())}
+      </button>`;
+    }).join('');
+
+    // 肥力偏低的地块可以补肥力（不影响生长，但下次收获产量更高）
+    const lowFertPlots = s.plots.map((p, i) => ({ p, i }))
+      .filter((x) => {
+        const f = typeof x.p.fertility === 'number' ? x.p.fertility : F.FERTILITY_MAX;
+        return f < F.FERTILITY_MAX * 0.7;
+      });
+    const fertRestore = lowFertPlots.slice(0, 4).map((x) => {
+      const f = Math.round(x.p.fertility);
+      return `<button class="btn small" data-act="restoreFert" data-i="${x.i}" ${fertCount ? '' : 'disabled'}>
+        第${x.i + 1}块 肥力${f}%
       </button>`;
     }).join('');
 
@@ -1345,12 +1349,17 @@
       <h3 class="sub">垃圾种类</h3>
       <div class="list">${items}</div>
 
-      <h3 class="sub">使用肥料 <small>${fertCount} 份可用</small></h3>
+      <h3 class="sub">加速生长 <small>${fertCount} 份可用</small></h3>
       ${fertTargets.length
         ? `<div class="fert-list">${fertUse}</div>`
         : `<p class="hint">${fertCount ? '没有正在生长的作物' : '还没有肥料，回收垃圾可以获得'}</p>`}
 
-      <p class="tip">垃圾来源：每天自然长出杂草、抽到普通蛋、加工副产物。堆肥攒够就自动变成肥料，回收时有小概率直接出 Token。</p>`;
+      <h3 class="sub">恢复肥力 <small>肥力低于 70% 的地块</small></h3>
+      ${lowFertPlots.length
+        ? `<div class="fert-list">${fertRestore}</div>`
+        : '<p class="hint">所有地块肥力都很充足</p>'}
+
+      <p class="tip">垃圾来源：每天自然长出杂草、抽到普通蛋、加工副产物。肥料有两个用途：加速生长，或恢复肥力（肥力影响产量和品质概率）。</p>`;
   }
 
   function renderNeighbor() {
@@ -1875,6 +1884,7 @@
       recycleOne: () => F.recycleTrash(s, t.dataset.type),
       recycleAll: () => F.recycleAll(s),
       useFert: () => F.useFertilizer(s, Number(t.dataset.i)),
+      restoreFert: () => F.restoreFertility(s, Number(t.dataset.i)),
       ovGo: () => {
         const target = t.dataset.target;
         const map = {

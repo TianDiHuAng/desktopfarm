@@ -1910,12 +1910,6 @@ body.mode-full .toast { top: 92px; }
   display: block; margin-top: 6px; font-size: 9px; opacity: .65; text-align: center;
 }
 
-.float-text {
-  position: fixed; z-index: 30; color: #fff; font-weight: 900; font-size: 17px;
-  text-shadow: 0 2px 0 var(--amber-deep), 0 0 12px rgba(233, 167, 60, .7);
-  pointer-events: none; animation: rise 1.05s cubic-bezier(.2, .8, .3, 1) forwards;
-}
-
 /* ==========================================================================
    窗口按钮 —— 右上角一组精致的胶囊按钮
    ========================================================================== */
@@ -1976,11 +1970,6 @@ body.mode-compact .win-controls { top: 6px; right: 6px; }
 /* ==========================================================================
    动画
    ========================================================================== */
-@keyframes rise {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  70% { opacity: 1; }
-  to { opacity: 0; transform: translateY(-48px) scale(1.12); }
-}
 @keyframes bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }
