@@ -226,8 +226,12 @@ async function main() {
     var s = JSON.parse(localStorage.getItem('desktop-farm-save-v1'));
     s.model = 3;
     s.plots.forEach(function(p){ p.crop = 'carrot'; p.plantedAt = 0; });
-    // 先设成很久以前，再按实际生长时间回推，确保成熟
-    s.plots.forEach(function(p){ p.plantedAt = Date.now() - window.Farm.growMsOf(p, s) - 5000; });
+    // 用 cropReadyAt 回推（它已包含降雪减速等实际修正），再留 5 秒余量
+    s.plots.forEach(function(p){
+      p.plantedAt = Date.now();
+      var need = window.Farm.cropReadyAt(p, s) - p.plantedAt;
+      p.plantedAt = Date.now() - need - 5000;
+    });
     window.__setFarm(s);
   })()`);
   await sleep(500);

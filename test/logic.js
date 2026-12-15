@@ -1450,6 +1450,73 @@ try {
   // 浇水加速幅度应为 10%
   assert.strictEqual(F.WATER_BOOST, 0.1, '浇水加速应为 10%');
 
+  // ========== 存档恢复：杂交品种 ==========
+  // 回归测试：杂交品种是运行时注册进 CROPS 的，
+  // 重启后必须由 migrate 恢复，否则地块上的杂交作物会变成非法 id
+  s = fresh();
+  s.model = 5;
+  s.coin = 99999;
+  const hy2 = F.HYBRIDS[0];
+  // 解锁并清除运行时注册，模拟重启
+  s.hybrids = {};
+  s.hybrids[hy2.id] = Date.now();
+  delete F.CROPS[hy2.id];
+  assert.strictEqual(F.CROPS[hy2.id], undefined, '前置条件：品种应已从 CROPS 移除');
+  // 走 migrate 恢复
+  const restored = F.migrate(JSON.parse(JSON.stringify(s)));
+  assert.ok(F.CROPS[hy2.id], 'migrate 后杂交品种应重新注册');
+  assert.ok(restored.hybrids[hy2.id], '存档应保留解锁记录');
+  // 恢复后能正常种植
+  restored.coin = 99999;
+  restored.land = 4;
+  while (restored.plots.length < 4) restored.plots.push(F.migrate({}).plots[0] || { soil: 'normal', crop: null, plantedAt: 0, fertility: 100 });
+  const plantHy = F.plant(restored, 0, hy2.id);
+  assert.strictEqual(plantHy.ok, true, '恢复后应能种杂交品种：' + plantHy.msg);
+
+  // ========== 存档恢复：每日杂草 ==========
+  // 回归测试：每天应自动长出杂草进回收站
+  s = fresh();
+  s.lastWeedDay = '';          // 模拟很久没上线
+  s.trash = {};
+  const withWeeds = F.migrate(JSON.parse(JSON.stringify(s)));
+  assert.ok(withWeeds.trash.weed > 0, '加载存档应补算今日杂草，实际 ' + (withWeeds.trash.weed || 0));
+  assert.ok(withWeeds.lastWeedDay, '应记录杂草生成日期');
+  // 同一天重复加载不应重复长草
+  const weedCount = withWeeds.trash.weed;
+  const again = F.migrate(JSON.parse(JSON.stringify(withWeeds)));
+  assert.strictEqual(again.trash.weed, weedCount, '同一天不应重复生成杂草');
+
+  // ========== 降雪不应完全阻止收获 ==========
+  // 回归测试：之前降雪会让 cropReady 永远返回 false，
+  // 玩家会卡住一整天无法收获。正确行为是「减速」而非「停止」。
+  s = fresh();
+  s.model = 3;
+  F.plant(s, 0, 'carrot');
+  const p0 = s.plots[0];
+  const baseMs = F.growMsOf(p0, s);
+  const actualMs = F.cropReadyAt(p0, s) - p0.plantedAt;
+
+  if (F.growthPaused(p0, s)) {
+    // 降雪：实际时间应是基础时间的 2 倍（减速 50%）
+    assert.ok(actualMs > baseMs, '降雪时应变慢：' + actualMs + ' vs ' + baseMs);
+    assert.strictEqual(Math.round(actualMs / baseMs), 2, '降雪应恰好减速 50%');
+  }
+  // 关键：给足时间后一定能成熟（不能永远 false）
+  p0.plantedAt = Date.now() - actualMs - 1000;
+  assert.strictEqual(F.cropReady(p0, s), true, '降雪时给足时间应能成熟（不能卡死）');
+  assert.strictEqual(F.harvest(s, 0).ok, true, '降雪时也应能收获');
+
+  // 温室扩建应免疫降雪减速
+  s = fresh();
+  s.model = 3;
+  s.expansions = { greenhouse: Date.now() };
+  F.plant(s, 0, 'carrot');
+  const p1 = s.plots[0];
+  assert.strictEqual(F.growthPaused(p1, s), false, '有温室应免疫降雪');
+  const greenMs = F.cropReadyAt(p1, s) - p1.plantedAt;
+  assert.strictEqual(Math.round(greenMs), Math.round(F.growMsOf(p1, s)),
+    '有温室时成熟时间应等于基础时间');
+
   console.log('LOGIC OK · 全部断言通过');
 } finally {
   Date.now = RealDate;

@@ -505,6 +505,29 @@
     if (!out.steal || typeof out.steal !== 'object') out.steal = { day: '', count: 0 };
     if (!out.friend || typeof out.friend !== 'object') out.friend = {};
     out.version = 5;
+
+    // 恢复已解锁的杂交品种：把它们重新注册进 CROPS
+    // 否则重启后存档里的杂交作物会变成非法 id，地块被清空
+    if (out.hybrids && typeof out.hybrids === 'object') {
+      Object.keys(out.hybrids).forEach((id) => {
+        const h = HYBRIDS.find((x) => x.id === id);
+        if (h && !CROPS[id]) CROPS[id] = h;
+      });
+    }
+
+    // 每天自然长出杂草（进回收站）
+    // 放在 migrate 里，这样每次加载存档都会补算漏掉的日期
+    const todayKey = new Date(Date.now()).toDateString();
+    if (out.lastWeedDay !== todayKey) {
+      out.lastWeedDay = todayKey;
+      if (!out.trash || typeof out.trash !== 'object') out.trash = {};
+      // 1-3 株，用日期做种子保证同一天刷新结果一致
+      let wh = 0;
+      for (let i = 0; i < todayKey.length; i++) wh = (wh * 31 + todayKey.charCodeAt(i)) >>> 0;
+      const weedN = 1 + (wh % 3);
+      out.trash.weed = (out.trash.weed || 0) + weedN;
+    }
+
     return out;
   }
 
@@ -597,11 +620,14 @@
     return Math.round(base * (s ? modelYield(s) : 1) * seasonMul * envMul * fertMul * expMul * clusterMul * geneMul);
   }
 
-  function cropReadyAt(p, s) { return p.plantedAt + growMsOf(p, s); }
-  // 降雪时露地作物暂停生长：成熟判断要额外等待
+  // 成熟时间点：降雪时露地作物需要的时间翻倍（减速 50%，不是完全停止）
+  function cropReadyAt(p, s) {
+    let total = growMsOf(p, s);
+    if (growthPaused(p, s)) total *= 2;
+    return p.plantedAt + total;
+  }
   function cropReady(p, s) {
     if (!cropOf(p)) return false;
-    if (growthPaused(p, s)) return false;
     return Date.now() >= cropReadyAt(p, s);
   }
   function cropProgress(p, s) {
@@ -3110,9 +3136,9 @@
     CROPS: CROPS, PETS: PETS, MODELS: MODELS, JOBS: JOBS,
     SOILS: SOILS, SOIL_ORDER: SOIL_ORDER,
     ACHIEVEMENTS: ACHIEVEMENTS, EGG_COST: EGG_COST, EGG_POOL: EGG_POOL,
-    MAX_PLOTS: MAX_PLOTS, START_PLOTS: START_PLOTS, FEED_COST: FEED_COST,
-    freshState: freshState, load: load, save: save, log: log, migrate: migrate,
-    plotCount: plotCount, jobBonus: jobBonus, tokenPrice: tokenPrice, playerLevel: playerLevel,
+    MAX_PLOTS: MAX_PLOTS, FEED_COST: FEED_COST,
+    freshState: freshState, load: load, save: save, migrate: migrate,
+    jobBonus: jobBonus, tokenPrice: tokenPrice,
     soilOf: soilOf, sellOf: sellOf, growMsOf: growMsOf,
     cropReady: cropReady, cropProgress: cropProgress, cropReadyAt: cropReadyAt,
     nextSoil: nextSoil, unlockCost: unlockCost,
@@ -3127,7 +3153,7 @@
     // 成就
     listAchievements: listAchievements, claimAchievement: claimAchievement, pendingAchievements: pendingAchievements,
     // 每日任务
-    listQuests: listQuests, claimQuest: claimQuest, pendingQuests: pendingQuests, rollQuests: rollQuests,
+    listQuests: listQuests, claimQuest: claimQuest, pendingQuests: pendingQuests,
     // 抽蛋
     drawEgg: drawEgg, rollEgg: rollEgg, eggTotalWeight: eggTotalWeight,
     // 管家收益
@@ -3135,18 +3161,18 @@
     plantAll: plantAll, autoHarvest: autoHarvest,
     // 仓库与加工
     RECIPES: RECIPES, recipeById: recipeById,
-    storeCount: storeCount, addToStore: addToStore, sellFromStore: sellFromStore,
+    storeCount: storeCount, sellFromStore: sellFromStore,
     canCraft: canCraft, startCraft: startCraft, collectCraft: collectCraft,
     craftDone: craftDone, craftLeftMs: craftLeftMs, sellMade: sellMade,
     // 皮肤
     THEMES: THEMES, themeById: themeById, buyTheme: buyTheme, useTheme: useTheme,
     // 图鉴
-    CODEX_TYPES: CODEX_TYPES, unlockCodex: unlockCodex, codexProgress: codexProgress,
+    unlockCodex: unlockCodex, codexProgress: codexProgress,
     // 离线结算
     settleOffline: settleOffline, claimOffline: claimOffline, offlineRate: offlineRate,
     // 季节与天气
     SEASONS: SEASONS, SEASON_ORDER: SEASON_ORDER, WEATHERS: WEATHERS,
-    currentSeason: currentSeason, seasonDef: seasonDef, seasonBonusFor: seasonBonusFor,
+    currentSeason: currentSeason, seasonBonusFor: seasonBonusFor,
     seasonProgress: seasonProgress, SEASON_DAYS: SEASON_DAYS, daysSinceEpoch: daysSinceEpoch,
     weatherFor: weatherFor, environment: environment, checkSeasonChange: checkSeasonChange,
     // 存档导入导出
@@ -3156,33 +3182,33 @@
     // 可重复收获
     cropRoundInfo: cropRoundInfo,
     // 土地肥力
-    FERTILITY_MAX: FERTILITY_MAX, fertilityMul: fertilityMul, restoreFertility: restoreFertility,
+    FERTILITY_MAX: FERTILITY_MAX,
     // 垃圾回收
-    TRASH_TYPES: TRASH_TYPES, FERTILIZER_BOOST: FERTILIZER_BOOST,
-    addTrash: addTrash, trashTotal: trashTotal, recycleTrash: recycleTrash, recycleAll: recycleAll,
-    useFertilizer: useFertilizer, generateWeeds: generateWeeds,
+    TRASH_TYPES: TRASH_TYPES,
+    trashTotal: trashTotal, recycleTrash: recycleTrash, recycleAll: recycleAll,
+    useFertilizer: useFertilizer,
     // 扩建 / 称号 / 挑战
-    EXPANSIONS: EXPANSIONS, TITLES: TITLES,
-    expansionById: expansionById, hasExpansion: hasExpansion, expansionBonus: expansionBonus,
+    EXPANSIONS: EXPANSIONS,
+    hasExpansion: hasExpansion,
     buyExpansion: buyExpansion,
-    currentTitle: currentTitle, nextTitle: nextTitle,
-    rollChallenge: rollChallenge, challengeState: challengeState, claimChallenge: claimChallenge,
+    currentTitle: currentTitle,
+    challengeState: challengeState, claimChallenge: claimChallenge,
     // 品质 / 订单 / 预报
     QUALITIES: QUALITIES, QUALITY_ORDER: QUALITY_ORDER, rollQuality: rollQuality,
     rollOrders: rollOrders, deliverOrder: deliverOrder, forecast: forecast,
     // 连片 / 杂交 / 季节活动
-    neighborIndices: neighborIndices, clusterSize: clusterSize, clusterBonus: clusterBonus,
-    HYBRIDS: HYBRIDS, hybridById: hybridById, hybridOptions: hybridOptions, hasHybrid: hasHybrid,
-    crossBreed: crossBreed, syncHybrids: syncHybrids,
-    SEASON_EVENTS: SEASON_EVENTS, currentEvent: currentEvent, claimEvent: claimEvent,
+    clusterSize: clusterSize, clusterBonus: clusterBonus,
+    HYBRIDS: HYBRIDS, hasHybrid: hasHybrid,
+    crossBreed: crossBreed,
+    currentEvent: currentEvent, claimEvent: claimEvent,
     // 仓库 / 种子
     STORE_BASE_CAP: STORE_BASE_CAP, STORE_CAP_STEP: STORE_CAP_STEP,
     storeCapacity: storeCapacity, storeUsed: storeUsed, storeFree: storeFree,
     storeUpgradeCost: storeUpgradeCost, upgradeStore: upgradeStore,
     storeList: storeList, sellFromStore: sellFromStore, sellAllStore: sellAllStore,
-    storeQTake: storeQTake, storeQKey: storeQKey, addToStoreWithQuality: addToStoreWithQuality,
+    addToStoreWithQuality: addToStoreWithQuality,
     SEED_EXTRACT_COST: SEED_EXTRACT_COST, GENE_MAX: GENE_MAX,
-    seedKey: seedKey, seedCount: seedCount, seedTotal: seedTotal,
+    seedKey: seedKey, seedTotal: seedTotal,
     extractSeed: extractSeed, upgradeGene: upgradeGene, geneBonus: geneBonus, plantWithSeed: plantWithSeed,
     // 随机事件 / 节日 / 隐藏内容
     RANDOM_EVENTS: RANDOM_EVENTS, FESTIVALS: FESTIVALS,
@@ -3190,19 +3216,19 @@
     claimFestival: claimFestival,
     SECRETS: SECRETS, checkSecrets: checkSecrets, secretStatus: secretStatus,
     // 兑换商店（每日刷新）
-    EXCHANGE_POOL: EXCHANGE_POOL, rollShop: rollShop, shopItemById: shopItemById,
-    canExchange: canExchange, doExchange: doExchange, cropTier: cropTier,
+    EXCHANGE_POOL: EXCHANGE_POOL, rollShop: rollShop,
+    canExchange: canExchange, doExchange: doExchange,
     // 浇水 / 天气影响
     WATER_BOOST: WATER_BOOST, WATER_PER_DAY_BASE: WATER_PER_DAY_BASE,
     waterLimit: waterLimit, waterLeft: waterLeft, waterPlot: waterPlot, waterAll: waterAll,
     today: today,
     isRainyWeather: isRainyWeather, applyWeatherEffects: applyWeatherEffects,
-    growthPaused: growthPaused, plotFrozen: plotFrozen,
+    growthPaused: growthPaused,
     petProductEnd: petProductEnd, petProductReady: petProductReady,
     // 邻居
     NEIGHBORS: NEIGHBORS, NEIGHBOR_PLOTS: NEIGHBOR_PLOTS, STEAL_PER_DAY: STEAL_PER_DAY,
     FRIEND_STEPS: FRIEND_STEPS, HELP_COIN: HELP_COIN,
-    neighborById: neighborById, neighborFarm: neighborFarm, neighborPlotReady: neighborPlotReady,
+    neighborFarm: neighborFarm, neighborPlotReady: neighborPlotReady,
     stealLeft: stealLeft, friendLevel: friendLevel,
     stealCrop: stealCrop, helpNeighbor: helpNeighbor, claimFriendGift: claimFriendGift,
   };
