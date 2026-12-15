@@ -1,0 +1,23 @@
+# 依赖
+node_modules/
+package-lock.json
+
+# 测试产物（截图 / 临时 profile）
+.shots/
+*.log
+
+# 编辑器与系统
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# 构建产物
+dist/
+out/
+build/
+
+# 本地配置
+.env
+.env.local

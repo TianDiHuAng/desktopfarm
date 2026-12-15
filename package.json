@@ -1,0 +1,20 @@
+{
+  "name": "desktop-farm",
+  "productName": "桌面农场",
+  "version": "0.1.0",
+  "description": "桌面QQ农场风格休闲组件：种地赚钱、升级管家、换Token、工作赚钱、领养宠物",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/logic.js",
+    "acceptance": "node test/acceptance.js",
+    "jitter": "node test/jitter.js",
+    "compact": "node test/compact-wide.js",
+    "responsive": "node test/responsive.js",
+    "verify": "node test/run-all.js"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}

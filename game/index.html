@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>桌面农场</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="mode-compact">
+  <!-- 迷你形态：只有一个作物图标 + 角标 -->
+  <div id="mini" class="mini">
+    <button class="mini-btn" data-act="mini-open" title="打开农场">
+      <span id="mini-icon">🌱</span>
+      <i id="mini-badge" class="badge"></i>
+    </button>
+  </div>
+
+  <!-- 挂件形态 + 完整形态共用外壳 -->
+  <div id="shell" class="shell">
+    <!-- 季节装饰：飘落的花瓣 / 落叶 / 雪花（纯 CSS 动画，不占交互） -->
+    <div class="season-deco" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+
+    <header id="top" class="topbar"></header>
+    <nav id="tabs" class="tabs"></nav>
+    <main id="view" class="view"></main>
+
+    <div id="welcome" class="welcome"></div>
+    <div id="event" class="event-modal"></div>
+    <div id="toast" class="toast" role="status"></div>
+    <div id="fx" class="fx-layer" aria-hidden="true"></div>
+
+    <div class="win-controls">
+      <button id="btn-mode" title="切换大小">⤢</button>
+      <button id="btn-hide" title="隐藏到托盘">–</button>
+      <button id="btn-close" title="隐藏到托盘">×</button>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
