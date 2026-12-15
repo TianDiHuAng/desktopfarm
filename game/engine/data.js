@@ -35,7 +35,9 @@
   // regrow: 可重复收获次数（>0 时，收获后不铲除，进入下一轮结果期）
   const CROPS = {
     // 一次性作物（收完要重新种）
+    // 开局两种选择：胡萝卜快而利薄，土豆慢而利厚
     carrot:  { name: '胡萝卜', icon: '🥕', level: 1, cost: 10,   growMs: 0.5 * MINUTE, sell: 18,    color: '#f59e0b', season: 'spring', regrow: 0 },
+    potato:  { name: '土豆',   icon: '🥔', level: 1, cost: 20,   growMs: 3 * MINUTE,   sell: 75,    color: '#a16207', season: 'autumn', regrow: 0 },
     corn:    { name: '玉米',   icon: '🌽', level: 2, cost: 24,   growMs: 1.5 * MINUTE, sell: 60,    color: '#eab308', season: 'summer', regrow: 0 },
     tomato:  { name: '番茄',   icon: '🍅', level: 3, cost: 60,   growMs: 4 * MINUTE,   sell: 180,   color: '#ef4444', season: 'summer', regrow: 0 },
     pumpkin: { name: '南瓜',   icon: '🎃', level: 4, cost: 150,  growMs: 10 * MINUTE,  sell: 520,   color: '#f97316', season: 'autumn', regrow: 0 },

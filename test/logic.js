@@ -1547,6 +1547,38 @@ try {
   assert.ok(highSell > lowSell,
     '肥力高时产量应更高：' + lowSell + ' → ' + highSell);
 
+  // ========== 开局作物多样性 ==========
+  // 回归测试：Lv.1 只有胡萝卜一种选择，开局太单调。
+  // 现在有胡萝卜（快利薄）和土豆（慢利厚），且两者在不同季节各有优势。
+  const lv1Crops = Object.keys(F.CROPS).filter((id) => F.CROPS[id].level <= 1 && !F.CROPS[id].rarity);
+  assert.ok(lv1Crops.length >= 2, 'Lv.1 应有至少 2 种作物，实际 ' + lv1Crops.length);
+
+  const perMinIn = (id, season) => {
+    const c = F.CROPS[id];
+    const sb = F.seasonBonusFor(id, season);
+    const sell = Math.round(c.sell * sb.mul);
+    const grow = (c.growMs / 60000) / sb.speed;
+    return (sell - c.cost) / grow;
+  };
+  // 胡萝卜与土豆应有各自的优势季节
+  // 注意：反季售价 ×1.6 但速度 ×0.6，净收益与当季接近；
+  // 所以不能断言「当季一定比反季高」，而是验证两者各有相对优势
+  const cSpr = perMinIn('carrot', 'spring');   // 胡萝卜当季
+  const cAut = perMinIn('carrot', 'autumn');   // 胡萝卜反季
+  const pAut = perMinIn('potato', 'autumn');   // 土豆当季
+  const pSpr = perMinIn('potato', 'spring');   // 土豆反季
+
+  // 土豆在秋季（当季）应优于胡萝卜在秋季（反季）
+  assert.ok(pAut > cAut,
+    '土豆秋季当季应优于胡萝卜秋季反季：' + pAut.toFixed(1) + ' vs ' + cAut.toFixed(1));
+  // 胡萝卜在春季（当季）应优于土豆在春季（反季）
+  assert.ok(cSpr > pSpr,
+    '胡萝卜春季当季应优于土豆春季反季：' + cSpr.toFixed(1) + ' vs ' + pSpr.toFixed(1));
+  // 两者都不应被对方完全压制（各自至少有一个季节更优）
+  assert.ok(Math.min(pAut, pSpr) < Math.max(cSpr, cAut) &&
+            Math.min(cSpr, cAut) < Math.max(pAut, pSpr),
+    '两种作物应各有优势季节，不能一边倒');
+
   console.log('LOGIC OK · 全部断言通过');
 } finally {
   Date.now = RealDate;

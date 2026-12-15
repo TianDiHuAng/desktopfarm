@@ -155,6 +155,10 @@
     render();
   };
 
+  // 性能基准用的钩子
+  window.__render = render;
+  window.__tickTimers = tickTimers;
+
   // ---------- 派生 ----------
   function readyPlots() { return s.plots.map((p, i) => ({ p: p, i: i })).filter((x) => F.cropReady(x.p, s)); }
   function readyCount() { return readyPlots().length; }
