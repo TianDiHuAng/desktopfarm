@@ -115,802 +115,6 @@ button:disabled { cursor: default; }
 button:not(:disabled):active { transform: translateY(1px); }
 
 /* ==========================================================================
-   迷你形态 —— 圆形小挂件
-   ========================================================================== */
-.mini { display: none; width: 100%; height: 100%; align-items: center; justify-content: center; }
-body.mode-mini .mini { display: flex; }
-body.mode-mini .shell { display: none; }
-
-/* 从完整形态切到迷你时的收起动画 */
-body.mode-mini .mini-btn { animation: miniIn .34s cubic-bezier(.34, 1.4, .64, 1) both; }
-
-.mini-btn {
-  position: relative; width: 72px; height: 72px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 34px;
-  background:
-    radial-gradient(circle at 34% 26%, #fff 0%, #F2FAEB 42%, #DFF0CE 72%, #CBE4B4 100%);
-  box-shadow:
-    0 2px 6px rgba(70, 55, 40, .16),
-    0 8px 22px rgba(70, 55, 40, .18),
-    inset 0 -3px 8px rgba(110, 145, 80, .18),
-    inset 0 2px 4px rgba(255, 255, 255, .95);
-  border: 0;
-  transition: transform .22s var(--ease), box-shadow .22s;
-}
-.mini-btn::after {
-  /* 顶部高光，做出玻璃球质感 */
-  content: ''; position: absolute; left: 18%; right: 18%; top: 8%; height: 34%;
-  border-radius: 50%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
-  pointer-events: none;
-}
-.mini-btn:hover {
-  transform: scale(1.06);
-  box-shadow:
-    0 3px 8px rgba(70, 55, 40, .2),
-    0 12px 28px rgba(70, 55, 40, .22),
-    inset 0 -3px 8px rgba(110, 145, 80, .18),
-    inset 0 2px 4px rgba(255, 255, 255, .95);
-}
-.mini-btn:active { transform: scale(.97); }
-body.has-pending .mini-btn { animation: breathe 2.4s ease-in-out infinite; }
-
-.badge {
-  position: absolute; top: 4%; right: 4%; min-width: 18px; height: 18px; padding: 0 4px;
-  border-radius: 9px;
-  background: linear-gradient(180deg, #EE8570, var(--red));
-  color: #fff; font-size: 10px; font-weight: 800; font-style: normal; line-height: 18px;
-  text-align: center;
-  box-shadow: 0 0 0 2px #fff, 0 2px 5px rgba(180, 60, 40, .32);
-  opacity: 0; transform: scale(.4);
-  transition: opacity .22s var(--ease), transform .22s var(--ease);
-}
-.badge.on { opacity: 1; transform: scale(1); }
-
-/* ==========================================================================
-   今日概览：紧凑横条
-   ========================================================================== */
-.ov-strip {
-  display: flex; gap: 5px; flex-wrap: wrap;
-  padding: 8px 10px; margin-bottom: 10px;
-  border-radius: var(--r-md);
-  background: linear-gradient(135deg, var(--amber-soft), #FDFAF2);
-  border: 1.5px solid rgba(233, 167, 60, .28);
-  box-shadow: var(--sh-1);
-}
-.ov-strip.done {
-  align-items: center;
-  background: var(--green-soft); border-color: var(--green-line);
-}
-.ov-strip.done .ov-icon { font-size: 13px; color: var(--green-deep); font-weight: 800; }
-.ov-strip.done .ov-text { font-size: 10.5px; color: var(--green-deep); font-weight: 600; }
-
-.ov-chip {
-  display: inline-flex; align-items: center; gap: 3px;
-  padding: 3px 9px; border-radius: 999px;
-  font-size: 10px; font-weight: 700; color: var(--ink-2);
-  background: rgba(255, 255, 255, .9);
-  border: 1px solid rgba(233, 167, 60, .3);
-  box-shadow: 0 1px 2px rgba(90, 70, 50, .06);
-  transition: transform .14s var(--ease), background .14s, border-color .14s;
-  white-space: nowrap;
-}
-.ov-chip:hover {
-  transform: translateY(-1px); background: #fff;
-  border-color: var(--amber); box-shadow: var(--sh-1);
-}
-.ov-chip span { font-size: 11px; }
-
-/* ==========================================================================
-   牧场：动物卡片（重做）
-   ========================================================================== */
-
-.card.pet {
-  display: grid; grid-template-columns: 48px 1fr auto; gap: 10px;
-  align-items: center; padding: 10px 11px;
-}
-.card.pet.ready {
-  border-color: var(--amber);
-  background: linear-gradient(140deg, #FFFDF6, var(--amber-soft));
-  box-shadow: 0 0 0 2px rgba(233, 167, 60, .16), var(--sh-2);
-}
-
-/* 头像：动物 + 产物角标 */
-.pet-avatar {
-  position: relative; width: 46px; height: 46px; border-radius: 14px;
-  display: grid; place-items: center;
-  background: linear-gradient(160deg, #fff, var(--surface-3));
-  border: 1.5px solid var(--line-strong);
-  box-shadow: var(--sh-1);
-}
-.pa-animal { font-size: 25px; line-height: 1; }
-.pa-product {
-  position: absolute; right: -5px; bottom: -5px;
-  width: 20px; height: 20px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 11px;
-  background: #fff; border: 1.5px solid var(--line-strong);
-  box-shadow: 0 1px 3px rgba(90, 70, 50, .18);
-}
-
-.pet-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.pet-head { display: flex; align-items: center; gap: 6px; }
-.pet-head b { font-size: 12.5px; font-weight: 800; }
-
-.mood-tag {
-  font-size: 8.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
-  white-space: nowrap;
-}
-.mood-tag.good { color: #2F7A3E; background: rgba(127, 176, 105, .2); }
-.mood-tag.mid { color: #A06A10; background: rgba(233, 167, 60, .2); }
-.mood-tag.low { color: var(--red); background: rgba(217, 99, 79, .16); }
-
-/* 心情条：按心情变色 */
-.mood-bar {
-  height: 5px; border-radius: 3px; overflow: hidden;
-  background: rgba(150, 130, 110, .15);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .06);
-}
-.mood-bar i { display: block; height: 100%; border-radius: 3px; transition: width .35s var(--ease-out); }
-.mood-bar.good i { background: linear-gradient(90deg, #A8D97C, var(--green)); }
-.mood-bar.mid i { background: linear-gradient(90deg, #FFD87A, var(--amber)); }
-.mood-bar.low i { background: linear-gradient(90deg, #EE8570, var(--red)); }
-
-.pet-status { font-size: 9.5px; color: var(--ink-3); }
-.ps-product { display: inline-flex; align-items: center; gap: 3px; }
-
-/* 产出进度条：细、浅，不抢眼 */
-.prod-bar {
-  height: 3px; border-radius: 2px; overflow: hidden;
-  background: rgba(150, 130, 110, .12);
-}
-.prod-bar i {
-  display: block; height: 100%; border-radius: 2px;
-  background: linear-gradient(90deg, #B6E4FA, var(--blue));
-  transition: width .5s linear;
-}
-
-.pet-actions { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
-.pet-act {
-  display: flex; flex-direction: column; align-items: center; gap: 0;
-  padding: 5px 10px; min-width: 84px; line-height: 1.25;
-}
-.pet-act span { font-size: 10px; }
-.pet-act b { font-size: 10.5px; font-weight: 800; }
-.pet-act:disabled { opacity: .8; }
-.feed-btn { font-size: 9px; padding: 3px 6px; }
-
-/* 领养列表头像 */
-.shop-avatar {
-  position: relative; width: 40px; height: 40px; border-radius: 12px;
-  display: grid; place-items: center;
-  background: linear-gradient(160deg, #fff, var(--surface-3));
-  border: 1.5px solid var(--line);
-}
-.shop-avatar span { font-size: 22px; }
-.shop-avatar i {
-  position: absolute; right: -4px; bottom: -4px;
-  width: 17px; height: 17px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 9px; font-style: normal;
-  background: #fff; border: 1px solid var(--line-strong);
-}
-.card.shop { grid-template-columns: 44px 1fr auto; }
-
-/* ==========================================================================
-   生长阶段
-   ========================================================================== */
-.plot.stage-seed .crop { opacity: .55; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4)); }
-.plot.stage-growing .crop { opacity: .78; }
-.plot.stage-almost .crop { opacity: .92; }
-.plot.stage-ripe .crop { opacity: 1; }
-
-/* 幼苗期的小土堆点缀 */
-.sprout-dot {
-  position: absolute; bottom: 22%; left: 50%; transform: translateX(-50%);
-  width: 14px; height: 5px; border-radius: 50%;
-  background: rgba(0, 0, 0, .25);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .12);
-  pointer-events: none;
-}
-
-/* 季节进度与换季提示 */
-.season-day {
-  display: inline-block; margin-left: 5px; padding: 0 5px;
-  font-size: 8.5px; font-style: normal; font-weight: 700;
-  color: var(--ink-3); background: rgba(255, 255, 255, .7);
-  border-radius: 5px; vertical-align: 1px;
-}
-.env-next {
-  font-size: 9px; font-weight: 700; color: var(--ink-2);
-  padding: 1px 7px; border-radius: 999px;
-  background: rgba(255, 255, 255, .75); border: 1px solid var(--line);
-}
-
-/* ==========================================================================
-   随机事件弹窗 / 节日横幅
-   ========================================================================== */
-.event-modal {
-  position: fixed; left: 50%; top: 50%;
-  transform: translate(-50%, -50%) scale(.94);
-  width: calc(100% - 32px); max-width: 380px;
-  max-height: calc(100vh - 44px); overflow-y: auto;
-  padding: 18px 18px 16px; border-radius: var(--r-lg);
-  background: linear-gradient(165deg, #FFFDF8, #FBF7EF);
-  border: 1.5px solid var(--line-strong);
-  box-shadow: 0 18px 48px rgba(90, 70, 50, .28), 0 2px 8px rgba(0, 0, 0, .08);
-  opacity: 0; pointer-events: none; z-index: 60;
-  transition: opacity .24s var(--ease-out), transform .24s var(--ease-out);
-}
-.event-modal.show {
-  opacity: 1; pointer-events: auto;
-  transform: translate(-50%, -50%) scale(1);
-}
-.ev-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.ev-icon {
-  width: 46px; height: 46px; border-radius: 14px;
-  display: grid; place-items: center; font-size: 26px;
-  background: linear-gradient(160deg, #fff, var(--surface-3));
-  border: 1.5px solid var(--line-strong);
-  box-shadow: var(--sh-1);
-}
-.ev-head h3 { font-size: 15px; font-weight: 800; }
-.ev-head small { font-size: 9.5px; color: var(--ink-3); }
-.ev-desc {
-  font-size: 11.5px; line-height: 1.65; color: var(--ink-2);
-  margin-bottom: 14px; padding: 10px 12px; border-radius: var(--r-sm);
-  background: rgba(233, 167, 60, .1); border: 1px solid rgba(233, 167, 60, .22);
-}
-.ev-choices { display: flex; flex-direction: column; gap: 7px; }
-.ev-choices .btn { font-size: 11px; padding: 9px 12px; }
-
-.festival-banner {
-  display: flex; align-items: center; gap: 9px;
-  padding: 9px 12px; margin-bottom: 10px; border-radius: var(--r-md);
-  background: linear-gradient(135deg, #FFF0F5, #FFF8E8);
-  border: 1.5px solid rgba(240, 160, 190, .4);
-  box-shadow: var(--sh-1);
-}
-.fb-icon { font-size: 22px; }
-.fb-text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
-.fb-text b { font-size: 12px; font-weight: 800; color: #C2456E; }
-.fb-text small { font-size: 9px; color: var(--ink-3); }
-.fb-done {
-  font-size: 9.5px; font-weight: 800; color: var(--ink-3);
-  padding: 2px 8px; border-radius: 5px; background: rgba(150, 130, 110, .12);
-}
-.festival-banner .btn { font-size: 9.5px; padding: 5px 10px; white-space: nowrap; }
-
-/* ==========================================================================
-   仓库 / 种子 / 兑换
-   ========================================================================== */
-.store-bar {
-  position: relative; height: 22px; border-radius: 8px; overflow: hidden;
-  background: rgba(150, 130, 110, .16);
-  border: 1.5px solid var(--line);
-  margin-bottom: 8px;
-}
-.sb-fill {
-  height: 100%; border-radius: 6px;
-  background: linear-gradient(90deg, #A8D97C, var(--green));
-  transition: width .4s var(--ease-out);
-}
-.store-bar.full .sb-fill { background: linear-gradient(90deg, #F0A080, var(--red)); }
-.sb-text {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  font-size: 10px; font-weight: 800; color: var(--ink-2);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
-}
-.warn-line {
-  padding: 6px 10px; margin-bottom: 8px; border-radius: 7px;
-  background: rgba(217, 99, 79, .12); color: var(--red);
-  font-size: 10px; font-weight: 700;
-}
-.store-tools { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-.store-tools .btn { flex: 1; min-width: 100px; }
-
-.card.store-row, .card.seed-row, .card.extract-row, .card.shop-item, .card.secret {
-  grid-template-columns: 40px 1fr auto;
-}
-.store-acts { display: flex; flex-direction: column; gap: 3px; }
-.store-acts .btn { font-size: 9px; padding: 3px 7px; min-width: 44px; }
-
-.q-pills { display: flex; gap: 3px; flex-wrap: wrap; margin: 2px 0; }
-.q-pill {
-  font-size: 8.5px; font-weight: 800; padding: 0 5px; border-radius: 5px;
-  color: var(--qc, #9CA3AF); background: color-mix(in srgb, var(--qc, #9CA3AF) 14%, #fff);
-  border: 1px solid color-mix(in srgb, var(--qc, #9CA3AF) 30%, #fff);
-}
-
-.gene-row {
-  display: flex; align-items: center; gap: 5px;
-  font-size: 8.5px; color: var(--ink-3); margin: 2px 0;
-}
-.gene-bar {
-  flex: 1; height: 5px; border-radius: 3px; overflow: hidden;
-  background: rgba(150, 130, 110, .15);
-}
-.gene-bar i {
-  display: block; height: 100%;
-  background: linear-gradient(90deg, #C4B5FD, #8B5CF6);
-}
-.gene-bonus { font-weight: 800; color: #7C3AED; }
-
-.extract-btns { display: flex; flex-direction: column; gap: 3px; }
-.extract-btns .btn { font-size: 8.5px; padding: 3px 6px; }
-
-.card.shop-item.ready {
-  border-color: var(--green);
-  background: linear-gradient(140deg, var(--green-soft), #F8FCF4);
-}
-.need-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 3px; font-size: 8.5px; }
-.need-row span {
-  padding: 1px 5px; border-radius: 5px;
-  background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2);
-}
-.need-row span.lack { opacity: .5; }
-
-.card.secret.found {
-  background: linear-gradient(140deg, #F5F0FF, #F0F9FF);
-  border-color: rgba(168, 85, 247, .35);
-}
-.secret-kind {
-  font-size: 8px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
-  background: var(--surface-2); color: var(--ink-3); border: 1px solid var(--line);
-}
-
-/* 稀有度标识 */
-.rarity-tag {
-  display: inline-block; margin-left: 5px; padding: 0 5px;
-  font-size: 8px; font-style: normal; font-weight: 800;
-  border-radius: 4px; vertical-align: 1px;
-}
-.rarity-tag.common { color: #6B7280; background: rgba(107, 114, 128, .12); }
-.rarity-tag.rare { color: #2563EB; background: rgba(37, 99, 235, .12); }
-.rarity-tag.epic { color: #7C3AED; background: rgba(124, 58, 237, .14); }
-
-.card.shop-item.rarity-rare { border-color: rgba(37, 99, 235, .3); }
-.card.shop-item.rarity-epic {
-  border-color: rgba(124, 58, 237, .4);
-  background: linear-gradient(140deg, #FAF5FF, #F8FBFF);
-}
-.card.shop-item.rarity-epic.ready {
-  box-shadow: 0 0 0 2px rgba(124, 58, 237, .16), var(--sh-2);
-}
-.card.shop-item.bought { opacity: .45; filter: grayscale(.6); }
-
-/* 浇水 / 冻结标记 */
-.watered-mark {
-  position: absolute; top: 2px; left: 2px; font-size: 8px;
-  font-style: normal; line-height: 1;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .4));
-}
-/* 降雪冻结：蓝调 + 霜花 */
-.plot.frozen { filter: saturate(.55) brightness(1.05) hue-rotate(-12deg); }
-.plot.frozen::after {
-  content: '❄'; position: absolute; right: 3px; bottom: 12px;
-  font-size: 9px; color: #BFE3F5; opacity: .9;
-  text-shadow: 0 0 4px rgba(190, 227, 245, .8);
-}
-/* 浇水按钮 */
-.water-btn {
-  background: linear-gradient(165deg, #E3F4FF, #D0EBFF);
-  border-color: rgba(56, 152, 236, .35);
-  color: #1E6FA8;
-}
-.water-btn:hover:not(:disabled) {
-  background: linear-gradient(165deg, #D5EEFF, #C2E4FF);
-  border-color: var(--blue);
-}
-
-/* ==========================================================================
-   连片 / 杂交 / 季节活动
-   ========================================================================== */
-.cluster-tag {
-  position: absolute; top: 2px; left: 2px; font-size: 7px; font-style: normal;
-  color: #fff; background: rgba(56, 189, 248, .9); border-radius: 4px;
-  padding: 0 3px; font-weight: 800;
-}
-.plot.plot-cluster {
-  box-shadow:
-    inset 0 0 0 1.5px rgba(56, 189, 248, .45),
-    inset 0 -2px 5px rgba(0, 0, 0, .3);
-}
-
-.card.hybrid { grid-template-columns: 44px 1fr auto; }
-.card.hybrid.owned {
-  background: linear-gradient(140deg, #F5F0FF, #F0F9FF);
-  border-color: rgba(168, 85, 247, .35);
-}
-.card.hybrid.locked { opacity: .6; filter: grayscale(.6); }
-.hybrid-result {
-  width: 40px; height: 40px; border-radius: 12px;
-  display: grid; place-items: center; font-size: 22px;
-  background: linear-gradient(160deg, #fff, var(--surface-3));
-  border: 1.5px solid var(--line);
-}
-.hy-parents {
-  display: flex; align-items: center; gap: 4px;
-  font-size: 9px; color: var(--ink-2); margin: 2px 0;
-}
-.hy-parents span {
-  padding: 1px 5px; border-radius: 5px;
-  background: var(--surface-2); border: 1px solid var(--line);
-}
-.hy-parents span.lack { opacity: .45; text-decoration: line-through; }
-.hy-parents i { font-style: normal; color: var(--ink-3); font-weight: 800; }
-
-.card.season-event {
-  border-color: rgba(56, 189, 248, .35);
-  background: linear-gradient(140deg, #F0F9FF, #FAFEFF);
-}
-.card.season-event.ready {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, .18), var(--sh-2);
-}
-.card.season-event .bar i { background: linear-gradient(90deg, #7DD3FC, var(--blue)); }
-.ev-reward {
-  display: inline-block; margin-top: 2px;
-  font-size: 9.5px; font-weight: 800; color: var(--blue-deep);
-}
-.ev-action { margin-top: 8px; }
-
-/* ==========================================================================
-   订单 / 品质 / 预报
-   ========================================================================== */
-.card.order { grid-template-columns: 40px 1fr auto; }
-.card.order.done { opacity: .5; }
-.card.order.ready {
-  border-color: var(--green);
-  background: linear-gradient(140deg, var(--green-soft), #F8FCF4);
-}
-.order-icon { font-size: 24px; text-align: center; }
-.order-reward {
-  display: inline-block; margin-top: 2px;
-  font-size: 10px; font-weight: 800; color: var(--amber-deep);
-}
-
-.quality-box {
-  display: flex; flex-direction: column; gap: 5px;
-  padding: 10px 12px; border-radius: var(--r-md);
-  background: var(--surface-2); border: 1.5px solid var(--line);
-}
-.q-row { display: grid; grid-template-columns: 62px 1fr 42px; gap: 8px; align-items: center; }
-.q-name { font-size: 10px; font-weight: 700; }
-.q-bar { height: 6px; border-radius: 3px; background: rgba(150, 130, 110, .15); overflow: hidden; }
-.q-bar i { display: block; height: 100%; border-radius: 3px; transition: width .4s var(--ease-out); }
-.q-pct { font-size: 9.5px; font-weight: 700; color: var(--ink-3); text-align: right; }
-
-.forecast { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-.fc-item {
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 10px 4px; border-radius: var(--r-md);
-  background: var(--surface-2); border: 1.5px solid var(--line);
-  box-shadow: var(--sh-1);
-}
-.fc-label { font-size: 9px; color: var(--ink-3); font-weight: 700; }
-.fc-icon { font-size: 22px; line-height: 1; }
-.fc-name { font-size: 10.5px; font-weight: 800; color: var(--ink-2); }
-.fc-item small { font-size: 8px; color: var(--ink-3); text-align: center; line-height: 1.3; }
-
-/* ==========================================================================
-   农场扩建 / 每日挑战
-   ========================================================================== */
-.card.expansion.owned {
-  background: linear-gradient(140deg, var(--green-soft), #F7FBF3);
-  border-color: var(--green-line);
-}
-.card.expansion.owned .pet-icon { filter: none; }
-.card.expansion.locked { opacity: .6; filter: grayscale(.6); }
-
-.card.challenge {
-  border-color: rgba(168, 85, 247, .35);
-  background: linear-gradient(140deg, #FAF5FF, #F8FBFF);
-}
-.card.challenge.ready {
-  border-color: #A855F7;
-  box-shadow: 0 0 0 2px rgba(168, 85, 247, .18), var(--sh-2);
-}
-.card.challenge .bar i { background: linear-gradient(90deg, #C4B5FD, #A855F7); }
-
-/* ==========================================================================
-   肥力 / 轮次 / 稀有作物
-   ========================================================================== */
-
-/* 稀有作物：地块泛紫光 + 星芒闪烁 */
-.plot.plot-rare {
-  box-shadow:
-    inset 0 0 0 1.5px rgba(168, 85, 247, .5),
-    inset 0 0 16px rgba(168, 85, 247, .25),
-    inset 0 -2px 5px rgba(0, 0, 0, .3);
-}
-.plot.plot-rare.ready {
-  box-shadow:
-    inset 0 0 0 2px rgba(196, 130, 255, .9),
-    inset 0 0 22px rgba(168, 85, 247, .5),
-    inset 0 -2px 5px rgba(0, 0, 0, .3);
-}
-.rare-fx { position: absolute; inset: 0; pointer-events: none; }
-.rare-fx::before, .rare-fx::after {
-  content: '✦'; position: absolute; color: #E9D5FF; font-size: 8px;
-  text-shadow: 0 0 6px #A855F7; font-style: normal;
-  animation: twinkle 1.6s ease-in-out infinite;
-}
-.rare-fx::before { top: 3px; right: 4px; }
-.rare-fx::after { bottom: 14px; left: 4px; animation-delay: .8s; }
-@keyframes twinkle {
-  0%, 100% { opacity: .25; transform: scale(.75); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-.plot.low-fert { filter: saturate(.75); }
-.fert-warn {
-  position: absolute; bottom: 2px; right: 2px; font-size: 7px; font-style: normal;
-  color: #fff; background: rgba(217, 99, 79, .85); border-radius: 4px;
-  padding: 0 3px; font-weight: 800;
-}
-.round-badge {
-  position: absolute; top: 2px; right: 2px; font-size: 7px; font-style: normal;
-  color: #fff; background: rgba(101, 163, 13, .85); border-radius: 4px;
-  padding: 0 3px; font-weight: 800;
-}
-
-.season-tag.rare {
-  color: #fff; background: linear-gradient(135deg, #38bdf8, #a855f7);
-}
-.season-tag.regrow {
-  color: #fff; background: linear-gradient(135deg, #65a30d, #166534);
-}
-.seed.rare-seed {
-  background: linear-gradient(150deg, #F5F0FF, #F0F9FF);
-  border-color: rgba(168, 85, 247, .4);
-}
-.seed.rare-seed:not(:disabled):hover {
-  border-color: #a855f7;
-  box-shadow: 0 0 0 2px rgba(168, 85, 247, .16), var(--sh-2);
-}
-
-/* ==========================================================================
-   垃圾回收站
-   ========================================================================== */
-.recycle-summary {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 9px;
-}
-.rs-item {
-  display: flex; flex-direction: column; align-items: center; gap: 1px;
-  padding: 10px 4px; border-radius: var(--r-md);
-  background: linear-gradient(165deg, var(--green-soft), #F7FBF3);
-  border: 1.5px solid var(--green-line); box-shadow: var(--sh-1);
-}
-.rs-item b { font-size: 17px; font-weight: 800; color: var(--green-deep); }
-.rs-item small { font-size: 9px; color: var(--ink-3); }
-
-.recycle-hint {
-  padding: 8px 11px; margin-bottom: 9px; border-radius: var(--r-sm);
-  background: var(--amber-soft); border: 1px solid rgba(220, 190, 130, .3);
-  font-size: 9.5px; color: var(--ink-2); line-height: 1.5;
-}
-
-.card.trash.empty { opacity: .5; filter: grayscale(.7); }
-.fert-list { display: flex; flex-wrap: wrap; gap: 5px; }
-
-/* ==========================================================================
-   存档管理
-   ========================================================================== */
-.save-summary {
-  display: flex; flex-direction: column; gap: 1px;
-  padding: 9px 11px; border-radius: var(--r-md);
-  background: var(--surface-2); border: 1.5px solid var(--line);
-  box-shadow: var(--sh-1);
-}
-.save-row {
-  display: flex; justify-content: space-between; align-items: baseline;
-  padding: 4px 0; font-size: 11px;
-  border-bottom: 1px dashed rgba(150, 130, 110, .14);
-}
-.save-row:last-child { border-bottom: 0; }
-.save-row span { color: var(--ink-3); }
-.save-row b { font-weight: 800; color: var(--ink); }
-
-.save-actions { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-.save-actions small { font-size: 9px; color: var(--ink-3); line-height: 1.5; }
-
-/* 备份 / 恢复 分栏 */
-.save-tabs {
-  display: flex; gap: 4px; margin: 10px 0 8px;
-  padding: 3px; border-radius: 999px;
-  background: var(--surface-3);
-}
-.save-tab {
-  flex: 1; padding: 6px 0; border-radius: 999px;
-  font-size: 11px; font-weight: 700; color: var(--ink-3);
-  transition: all .16s var(--ease);
-}
-.save-tab.on {
-  background: linear-gradient(180deg, #93C77C, var(--green));
-  color: #fff; box-shadow: 0 1px 0 var(--green-deep), 0 2px 6px rgba(92, 143, 74, .26);
-  text-shadow: 0 1px 1px rgba(60, 100, 40, .22);
-}
-.save-tab:hover:not(.on) { color: var(--ink-2); }
-
-.save-code-box { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-.save-code-box textarea,
-.import-box {
-  width: 100%; min-height: 68px; max-height: 120px; resize: vertical;
-  padding: 8px 9px; border-radius: var(--r-sm);
-  border: 1.5px solid var(--line-strong); background: #fff;
-  font-family: ui-monospace, Consolas, monospace; font-size: 9px; line-height: 1.5;
-  color: var(--ink-2); word-break: break-all;
-  box-shadow: inset 0 1px 2px rgba(90, 70, 50, .06);
-}
-.save-code-box textarea:focus,
-.import-box:focus { outline: 2px solid var(--green); outline-offset: -1px; }
-
-/* 图鉴奖励卡片 */
-.card.codex-reward.ready {
-  border-color: var(--amber);
-  box-shadow: 0 0 0 2px rgba(233, 167, 60, .18), var(--sh-1);
-}
-
-/* ==========================================================================
-   季节与天气
-   ========================================================================== */
-.top-right { display: flex; align-items: center; gap: 5px; }
-
-.env-chip {
-  display: inline-flex; align-items: center; gap: 2px;
-  padding: 3px 8px; border-radius: 999px;
-  background: rgba(255, 255, 255, .92);
-  border: 1px solid rgba(255, 255, 255, .9);
-  box-shadow: var(--sh-1);
-  font-size: 12px; line-height: 1;
-  cursor: default;
-  transition: transform .15s var(--ease);
-}
-.env-chip:hover { transform: translateY(-1px); }
-.env-season, .env-weather { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .12)); }
-
-/* 季节天气横幅：显眼，一眼能看出当前季节 */
-.env-banner {
-  display: flex; flex-direction: column; gap: 6px;
-  padding: 10px 12px; margin-bottom: 9px; border-radius: var(--r-lg);
-  border: 1.5px solid transparent;
-  box-shadow: var(--sh-2);
-  transition: background .8s ease, border-color .8s ease;
-}
-body[data-season="spring"] .env-banner {
-  background: linear-gradient(135deg, #FFF0F5, #FDF6FA);
-  border-color: rgba(245, 168, 196, .45);
-}
-body[data-season="summer"] .env-banner {
-  background: linear-gradient(135deg, #FFF9E3, #FDFBF0);
-  border-color: rgba(255, 210, 90, .5);
-}
-body[data-season="autumn"] .env-banner {
-  background: linear-gradient(135deg, #FFF1E0, #FDF8F0);
-  border-color: rgba(224, 138, 60, .45);
-}
-body[data-season="winter"] .env-banner {
-  background: linear-gradient(135deg, #EDF6FB, #F8FBFD);
-  border-color: rgba(150, 200, 235, .55);
-}
-
-.env-main { display: flex; align-items: center; gap: 9px; }
-.env-big {
-  font-size: 26px; line-height: 1; flex-shrink: 0;
-  filter: drop-shadow(0 2px 3px rgba(90, 70, 50, .18));
-}
-.env-text { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
-.env-text b { font-size: 14px; font-weight: 800; letter-spacing: .5px; }
-.env-text small { font-size: 9.5px; color: var(--ink-3); }
-.env-w {
-  font-size: 10.5px; font-weight: 700; color: var(--ink-2);
-  padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .8);
-  border: 1px solid rgba(255, 255, 255, .9); white-space: nowrap;
-}
-
-.env-effects { display: flex; gap: 5px; flex-wrap: wrap; }
-.env-effects span {
-  font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
-}
-.env-effects .up { color: var(--green-deep); background: rgba(127, 176, 105, .16); }
-.env-effects .down { color: var(--red); background: rgba(217, 99, 79, .13); }
-.env-effects .flat { color: var(--ink-3); background: rgba(150, 130, 110, .12); }
-
-.env-pick { font-size: 9.5px; color: var(--ink-3); line-height: 1.5; }
-.env-rule { font-size: 9px; color: var(--ink-3); opacity: .8; font-style: italic; }
-
-/* 旧的 env-bar 保留兼容 */
-.env-bar {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  padding: 7px 10px; margin-bottom: 8px; border-radius: var(--r-md);
-  background: linear-gradient(135deg, #F4FAEE, #EFF7FB);
-  border: 1.5px solid var(--green-line);
-  font-size: 10.5px; font-weight: 700; color: var(--ink-2);
-  box-shadow: var(--sh-1);
-}
-.env-bar .env-desc { font-weight: 500; color: var(--ink-3); font-size: 9.5px; }
-.env-bar b { font-weight: 800; font-size: 10px; padding: 1px 5px; border-radius: 5px; }
-.env-bar b.up { color: var(--green-deep); background: var(--green-soft); }
-.env-bar b.down { color: var(--red); background: var(--red-soft); }
-
-/* 种子卡的季节标记 */
-.season-tag {
-  display: inline-block; margin-left: 4px; padding: 0 4px;
-  border-radius: 4px; font-size: 8px; font-style: normal; font-weight: 800;
-  vertical-align: 1px;
-}
-.season-tag.good { color: #fff; background: var(--green); }
-.season-tag.bad { color: #fff; background: #C9A227; }
-/* 反季：更贵但难种，用紫金色区分 */
-.season-tag.pricey { color: #fff; background: linear-gradient(135deg, #B8860B, #8B5CF6); }
-
-/* 当季作物卡片高亮 */
-.seed.in-season {
-  background: linear-gradient(150deg, var(--green-soft), #F6FBF1);
-  border-color: var(--green);
-}
-/* 反季作物：低调但带一点金边，暗示值钱 */
-.seed.off-season {
-  background: linear-gradient(150deg, #FBF6FF, #FFFDF5);
-  border-color: rgba(184, 134, 11, .4);
-}
-
-/* ==========================================================================
-   季节装饰：飘落的花瓣 / 落叶 / 雪花
-   ========================================================================== */
-.season-deco {
-  position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden;
-}
-body.mode-mini .season-deco { display: none; }
-
-.season-deco i {
-  position: absolute; top: -14px;
-  width: 9px; height: 9px; border-radius: 50% 0 50% 50%;
-  opacity: 0;
-  animation: fall 9s linear infinite;
-}
-/* 春：粉色花瓣 */
-body[data-season="spring"] .season-deco i {
-  background: radial-gradient(circle at 30% 30%, #FFD6E4, #F5A8C4);
-  box-shadow: 0 0 6px rgba(248, 180, 200, .6);
-}
-/* 夏：淡金色光点 */
-body[data-season="summer"] .season-deco i {
-  background: radial-gradient(circle at 30% 30%, #FFF3C4, #FFD966);
-  border-radius: 50%;
-  box-shadow: 0 0 8px rgba(255, 210, 90, .7);
-}
-/* 秋：橙褐落叶 */
-body[data-season="autumn"] .season-deco i {
-  background: radial-gradient(circle at 30% 30%, #FFC98A, #E08A3C);
-  border-radius: 50% 0 50% 0;
-  box-shadow: 0 0 5px rgba(240, 150, 60, .5);
-}
-/* 冬：白色雪花 */
-body[data-season="winter"] .season-deco i {
-  background: radial-gradient(circle at 30% 30%, #fff, #CFE6F5);
-  border-radius: 50%;
-  box-shadow: 0 0 7px rgba(200, 228, 245, .9);
-}
-
-/* 每片错开位置、时长、延迟，看起来自然 */
-.season-deco i:nth-child(1) { left: 8%;  animation-duration: 11s; animation-delay: 0s;    width: 8px;  height: 8px; }
-.season-deco i:nth-child(2) { left: 24%; animation-duration: 14s; animation-delay: 2.5s;  width: 6px;  height: 6px; }
-.season-deco i:nth-child(3) { left: 42%; animation-duration: 10s; animation-delay: 5s;    width: 9px;  height: 9px; }
-.season-deco i:nth-child(4) { left: 61%; animation-duration: 13s; animation-delay: 1.2s;  width: 7px;  height: 7px; }
-.season-deco i:nth-child(5) { left: 78%; animation-duration: 12s; animation-delay: 6.5s;  width: 8px;  height: 8px; }
-.season-deco i:nth-child(6) { left: 92%; animation-duration: 15s; animation-delay: 3.8s;  width: 6px;  height: 6px; }
-
-@keyframes fall {
-  0%   { transform: translateY(-16px) rotate(0deg);   opacity: 0; }
-  8%   { opacity: .85; }
-  70%  { opacity: .7; }
-  100% { transform: translateY(560px) rotate(240deg); opacity: 0; }
-}
-
-/* 季节感弱的形态里减少干扰 */
-body.mode-compact .season-deco i { animation-duration: 16s; opacity: .5; }
-
-/* ==========================================================================
    外壳与背景 —— 纯农田质感，不要天空
    ========================================================================== */
 .shell {
@@ -949,7 +153,11 @@ body.mode-mini .shell { display: none; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");
 }
 
-/* 内容层浮在纹理之上 */
+/* 内容层浮在纹理之上
+   注意：这个选择器必须排除 .fx-layer / .win-controls / .welcome / .toast / .event-modal，
+   否则会把它们的 position:fixed/absolute 强制改成 relative，
+   导致弹窗跑到文档流里、窗口按钮跑到左下角。
+   历史上这几个 bug 都源于此，改动时务必保留排除项。 */
 .shell > *:not(.fx-layer):not(.win-controls):not(.welcome):not(.toast):not(.event-modal) { position: relative; z-index: 1; }
 
 /* 特效层：收获粒子等 */
@@ -966,9 +174,6 @@ body.mode-mini .shell { display: none; }
   border: 2.5px solid rgba(255, 216, 112, .9);
   animation: ringOut .62s cubic-bezier(.2, .7, .3, 1) forwards;
 }
-
-/* 内容层浮在纹理之上 */
-.shell > *:not(.fx-layer):not(.win-controls):not(.welcome):not(.toast):not(.event-modal) { position: relative; z-index: 1; }
 
 /* ==========================================================================
    顶栏
@@ -1229,6 +434,332 @@ h3.sub {
 .plot-actions .btn { flex: 1; }
 
 /* ==========================================================================
+   按钮
+   ========================================================================== */
+.btn {
+  padding: 6px 12px; border-radius: 10px;
+  font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  background: linear-gradient(180deg, #FFFFFF, var(--surface-3));
+  border: 1.5px solid var(--line-strong); color: var(--ink);
+  box-shadow: var(--sh-1), inset 0 1px 0 #fff;
+  transition: transform .12s var(--ease), box-shadow .15s, background .15s, border-color .15s;
+}
+.btn:not(:disabled):hover {
+  background: #fff; border-color: rgba(90, 70, 50, .26);
+  box-shadow: var(--sh-2), inset 0 1px 0 #fff;
+  transform: translateY(-1px);
+}
+.btn:not(:disabled):active { transform: translateY(0) scale(.985); box-shadow: var(--sh-1); }
+
+.btn.primary {
+  background: linear-gradient(180deg, #93C77C, var(--green));
+  border-color: var(--green-deep); color: #fff;
+  text-shadow: 0 1px 1px rgba(60, 100, 40, .28);
+  box-shadow: 0 2px 0 var(--green-deep), 0 3px 8px rgba(92, 143, 74, .28), inset 0 1px 0 rgba(255, 255, 255, .32);
+}
+.btn.primary:not(:disabled):hover {
+  background: linear-gradient(180deg, #A2D38A, #86BA6E);
+  box-shadow: 0 2px 0 var(--green-deep), 0 5px 14px rgba(92, 143, 74, .34), inset 0 1px 0 rgba(255, 255, 255, .38);
+}
+.btn.primary:not(:disabled):active { box-shadow: 0 1px 0 var(--green-deep), inset 0 1px 0 rgba(255, 255, 255, .2); }
+
+.btn.small { padding: 4px 8px; font-size: 10px; border-radius: 8px; }
+.btn.wide { width: 100%; padding: 10px; }
+.btn.big { font-size: 13px; padding: 12px; border-radius: var(--r-md); }
+.btn small { display: block; font-size: 9px; font-weight: 600; opacity: .82; margin-top: 1px; }
+
+.packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 9px; }
+
+/* 动态列表 */
+.feed { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.feed li {
+  font-size: 11px; display: flex; justify-content: space-between; gap: 10px;
+  padding: 6px 10px; border-radius: var(--r-sm);
+  background: var(--surface-2); border: 1px solid var(--line);
+}
+.feed time { color: var(--ink-3); font-size: 9.5px; white-space: nowrap; }
+
+/* 统计条 */
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 7px; margin-top: 15px; }
+.stat {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 9px 4px; border-radius: var(--r-md);
+  background: linear-gradient(170deg, var(--green-soft), #F7FBF3);
+  border: 1.5px solid var(--green-line);
+  box-shadow: var(--sh-1);
+}
+.stat b { font-size: 15px; font-weight: 800; color: var(--green-deep); }
+.stat small { font-size: 9px; color: var(--ink-3); text-align: center; line-height: 1.3; }
+
+/* ==========================================================================
+   种子 / 卡片
+   ========================================================================== */
+.seeds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+  gap: 7px;
+  /* 作物变多后，限制最大高度并允许滚动，避免把页面撑太长 */
+  max-height: 168px;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+.seeds::-webkit-scrollbar { width: 4px; }
+.seeds::-webkit-scrollbar-thumb { background: rgba(150, 130, 110, .25); border-radius: 2px; }
+
+.seed {
+  display: grid; grid-template-columns: 27px 1fr; grid-template-rows: auto auto;
+  column-gap: 7px; align-items: center; text-align: left;
+  padding: 8px 10px; border-radius: var(--r-md);
+  background: var(--surface-2); border: 1.5px solid var(--line);
+  transition: transform .15s var(--ease), box-shadow .15s, border-color .15s, background .15s;
+}
+.seed:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--sh-2); background: #fff; }
+.seed span { grid-row: 1 / 3; font-size: 22px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .15)); }
+.seed b { font-size: 12px; font-weight: 700; }
+.seed small { font-size: 9.5px; color: var(--ink-3); line-height: 1.4; }
+.seed.on {
+  border-color: var(--green); background: var(--green-soft);
+  box-shadow: 0 0 0 2px rgba(127, 176, 105, .18), var(--sh-1);
+}
+.seed.locked { filter: grayscale(1); opacity: .55; }
+
+.list { display: flex; flex-direction: column; gap: 7px; }
+
+.card {
+  display: grid; grid-template-columns: 36px 1fr auto; gap: 9px; align-items: center;
+  padding: 9px 11px; border-radius: var(--r-md);
+  background: var(--surface-2); border: 1.5px solid var(--line);
+  box-shadow: var(--sh-1);
+  transition: box-shadow .18s, border-color .18s, transform .18s var(--ease);
+}
+.card:hover { box-shadow: var(--sh-2); }
+.card.locked { filter: grayscale(.85); opacity: .62; }
+.card.away { opacity: .8; }
+.card.land { grid-template-columns: 14px 1fr auto; }
+.card.ready {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 2px rgba(233, 167, 60, .18), var(--sh-1);
+}
+.card.done { opacity: .55; }
+
+.pet-icon { font-size: 24px; text-align: center; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .12)); }
+.pet-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pet-body b { font-size: 12px; font-weight: 700; }
+.pet-body small { font-size: 10px; color: var(--ink-3); line-height: 1.4; }
+.pet-body em { font-style: normal; font-size: 10px; color: var(--green-deep); font-weight: 800; }
+.pet-actions { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+
+.bar.mood { width: 100%; background: rgba(150, 130, 110, .18); height: 4px; margin: 2px 0; }
+.bar.mood i { background: linear-gradient(90deg, #FFC0CB, #F291A8); }
+
+.soil-dot {
+  width: 13px; height: 13px; border-radius: 4px; display: inline-block;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18), 0 1px 2px rgba(0, 0, 0, .12);
+}
+.soil-legends { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 6px; margin-bottom: 9px; }
+.soil-legend {
+  display: grid; grid-template-columns: 15px 1fr; grid-template-rows: auto auto;
+  column-gap: 6px; align-items: center; padding: 6px 9px;
+  border-radius: var(--r-sm); background: var(--surface-2); border: 1.5px solid var(--line);
+}
+.soil-legend .soil-dot { grid-row: 1 / 3; }
+.soil-legend b { font-size: 11px; font-weight: 700; }
+.soil-legend small { font-size: 9px; color: var(--ink-3); }
+
+/* ==========================================================================
+   生长阶段
+   ========================================================================== */
+.plot.stage-seed .crop { opacity: .55; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4)); }
+.plot.stage-growing .crop { opacity: .78; }
+.plot.stage-almost .crop { opacity: .92; }
+.plot.stage-ripe .crop { opacity: 1; }
+
+/* 幼苗期的小土堆点缀 */
+.sprout-dot {
+  position: absolute; bottom: 22%; left: 50%; transform: translateX(-50%);
+  width: 14px; height: 5px; border-radius: 50%;
+  background: rgba(0, 0, 0, .25);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .12);
+  pointer-events: none;
+}
+
+/* 季节进度与换季提示 */
+.season-day {
+  display: inline-block; margin-left: 5px; padding: 0 5px;
+  font-size: 8.5px; font-style: normal; font-weight: 700;
+  color: var(--ink-3); background: rgba(255, 255, 255, .7);
+  border-radius: 5px; vertical-align: 1px;
+}
+.env-next {
+  font-size: 9px; font-weight: 700; color: var(--ink-2);
+  padding: 1px 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, .75); border: 1px solid var(--line);
+}
+
+/* ==========================================================================
+   肥力 / 轮次 / 稀有作物
+   ========================================================================== */
+
+/* 稀有作物：地块泛紫光 + 星芒闪烁 */
+.plot.plot-rare {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(168, 85, 247, .5),
+    inset 0 0 16px rgba(168, 85, 247, .25),
+    inset 0 -2px 5px rgba(0, 0, 0, .3);
+}
+.plot.plot-rare.ready {
+  box-shadow:
+    inset 0 0 0 2px rgba(196, 130, 255, .9),
+    inset 0 0 22px rgba(168, 85, 247, .5),
+    inset 0 -2px 5px rgba(0, 0, 0, .3);
+}
+.rare-fx { position: absolute; inset: 0; pointer-events: none; }
+.rare-fx::before, .rare-fx::after {
+  content: '✦'; position: absolute; color: #E9D5FF; font-size: 8px;
+  text-shadow: 0 0 6px #A855F7; font-style: normal;
+  animation: twinkle 1.6s ease-in-out infinite;
+}
+.rare-fx::before { top: 3px; right: 4px; }
+.rare-fx::after { bottom: 14px; left: 4px; animation-delay: .8s; }
+@keyframes twinkle {
+  0%, 100% { opacity: .25; transform: scale(.75); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.plot.low-fert { filter: saturate(.75); }
+.fert-warn {
+  position: absolute; bottom: 2px; right: 2px; font-size: 7px; font-style: normal;
+  color: #fff; background: rgba(217, 99, 79, .85); border-radius: 4px;
+  padding: 0 3px; font-weight: 800;
+}
+.round-badge {
+  position: absolute; top: 2px; right: 2px; font-size: 7px; font-style: normal;
+  color: #fff; background: rgba(101, 163, 13, .85); border-radius: 4px;
+  padding: 0 3px; font-weight: 800;
+}
+
+.season-tag.rare {
+  color: #fff; background: linear-gradient(135deg, #38bdf8, #a855f7);
+}
+.season-tag.regrow {
+  color: #fff; background: linear-gradient(135deg, #65a30d, #166534);
+}
+.seed.rare-seed {
+  background: linear-gradient(150deg, #F5F0FF, #F0F9FF);
+  border-color: rgba(168, 85, 247, .4);
+}
+.seed.rare-seed:not(:disabled):hover {
+  border-color: #a855f7;
+  box-shadow: 0 0 0 2px rgba(168, 85, 247, .16), var(--sh-2);
+}
+
+/* ==========================================================================
+   连片 / 杂交 / 季节活动
+   ========================================================================== */
+.cluster-tag {
+  position: absolute; top: 2px; left: 2px; font-size: 7px; font-style: normal;
+  color: #fff; background: rgba(56, 189, 248, .9); border-radius: 4px;
+  padding: 0 3px; font-weight: 800;
+}
+.plot.plot-cluster {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(56, 189, 248, .45),
+    inset 0 -2px 5px rgba(0, 0, 0, .3);
+}
+
+.card.hybrid { grid-template-columns: 44px 1fr auto; }
+.card.hybrid.owned {
+  background: linear-gradient(140deg, #F5F0FF, #F0F9FF);
+  border-color: rgba(168, 85, 247, .35);
+}
+.card.hybrid.locked { opacity: .6; filter: grayscale(.6); }
+.hybrid-result {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: grid; place-items: center; font-size: 22px;
+  background: linear-gradient(160deg, #fff, var(--surface-3));
+  border: 1.5px solid var(--line);
+}
+.hy-parents {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 9px; color: var(--ink-2); margin: 2px 0;
+}
+.hy-parents span {
+  padding: 1px 5px; border-radius: 5px;
+  background: var(--surface-2); border: 1px solid var(--line);
+}
+.hy-parents span.lack { opacity: .45; text-decoration: line-through; }
+.hy-parents i { font-style: normal; color: var(--ink-3); font-weight: 800; }
+
+.card.season-event {
+  border-color: rgba(56, 189, 248, .35);
+  background: linear-gradient(140deg, #F0F9FF, #FAFEFF);
+}
+.card.season-event.ready {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, .18), var(--sh-2);
+}
+.card.season-event .bar i { background: linear-gradient(90deg, #7DD3FC, var(--blue)); }
+.ev-reward {
+  display: inline-block; margin-top: 2px;
+  font-size: 9.5px; font-weight: 800; color: var(--blue-deep);
+}
+.ev-action { margin-top: 8px; }
+
+/* ==========================================================================
+   迷你形态 —— 圆形小挂件
+   ========================================================================== */
+.mini { display: none; width: 100%; height: 100%; align-items: center; justify-content: center; }
+body.mode-mini .mini { display: flex; }
+body.mode-mini .shell { display: none; }
+
+/* 从完整形态切到迷你时的收起动画 */
+body.mode-mini .mini-btn { animation: miniIn .34s cubic-bezier(.34, 1.4, .64, 1) both; }
+
+.mini-btn {
+  position: relative; width: 72px; height: 72px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 34px;
+  background:
+    radial-gradient(circle at 34% 26%, #fff 0%, #F2FAEB 42%, #DFF0CE 72%, #CBE4B4 100%);
+  box-shadow:
+    0 2px 6px rgba(70, 55, 40, .16),
+    0 8px 22px rgba(70, 55, 40, .18),
+    inset 0 -3px 8px rgba(110, 145, 80, .18),
+    inset 0 2px 4px rgba(255, 255, 255, .95);
+  border: 0;
+  transition: transform .22s var(--ease), box-shadow .22s;
+}
+.mini-btn::after {
+  /* 顶部高光，做出玻璃球质感 */
+  content: ''; position: absolute; left: 18%; right: 18%; top: 8%; height: 34%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.mini-btn:hover {
+  transform: scale(1.06);
+  box-shadow:
+    0 3px 8px rgba(70, 55, 40, .2),
+    0 12px 28px rgba(70, 55, 40, .22),
+    inset 0 -3px 8px rgba(110, 145, 80, .18),
+    inset 0 2px 4px rgba(255, 255, 255, .95);
+}
+.mini-btn:active { transform: scale(.97); }
+body.has-pending .mini-btn { animation: breathe 2.4s ease-in-out infinite; }
+
+.badge {
+  position: absolute; top: 4%; right: 4%; min-width: 18px; height: 18px; padding: 0 4px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #EE8570, var(--red));
+  color: #fff; font-size: 10px; font-weight: 800; font-style: normal; line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px #fff, 0 2px 5px rgba(180, 60, 40, .32);
+  opacity: 0; transform: scale(.4);
+  transition: opacity .22s var(--ease), transform .22s var(--ease);
+}
+.badge.on { opacity: 1; transform: scale(1); }
+
+/* ==========================================================================
    挂件紧凑视图 —— 内容自然撑开，由 JS 测量后调整窗口高度
    ========================================================================== */
 /* 挂件里的占位格：补齐最后一行，视觉上不空 */
@@ -1366,138 +897,607 @@ h3.sub {
 .link-btn:hover:not(:disabled) { background: var(--green-soft); }
 
 /* ==========================================================================
-   种子 / 卡片
+   季节与天气
    ========================================================================== */
-.seeds {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
-  gap: 7px;
-  /* 作物变多后，限制最大高度并允许滚动，避免把页面撑太长 */
-  max-height: 168px;
-  overflow-y: auto;
-  padding-right: 2px;
-  scrollbar-width: thin;
-}
-.seeds::-webkit-scrollbar { width: 4px; }
-.seeds::-webkit-scrollbar-thumb { background: rgba(150, 130, 110, .25); border-radius: 2px; }
+.top-right { display: flex; align-items: center; gap: 5px; }
 
-.seed {
-  display: grid; grid-template-columns: 27px 1fr; grid-template-rows: auto auto;
-  column-gap: 7px; align-items: center; text-align: left;
-  padding: 8px 10px; border-radius: var(--r-md);
+.env-chip {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 3px 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: var(--sh-1);
+  font-size: 12px; line-height: 1;
+  cursor: default;
+  transition: transform .15s var(--ease);
+}
+.env-chip:hover { transform: translateY(-1px); }
+.env-season, .env-weather { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .12)); }
+
+/* 季节天气横幅：显眼，一眼能看出当前季节 */
+.env-banner {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 12px; margin-bottom: 9px; border-radius: var(--r-lg);
+  border: 1.5px solid transparent;
+  box-shadow: var(--sh-2);
+  transition: background .8s ease, border-color .8s ease;
+}
+body[data-season="spring"] .env-banner {
+  background: linear-gradient(135deg, #FFF0F5, #FDF6FA);
+  border-color: rgba(245, 168, 196, .45);
+}
+body[data-season="summer"] .env-banner {
+  background: linear-gradient(135deg, #FFF9E3, #FDFBF0);
+  border-color: rgba(255, 210, 90, .5);
+}
+body[data-season="autumn"] .env-banner {
+  background: linear-gradient(135deg, #FFF1E0, #FDF8F0);
+  border-color: rgba(224, 138, 60, .45);
+}
+body[data-season="winter"] .env-banner {
+  background: linear-gradient(135deg, #EDF6FB, #F8FBFD);
+  border-color: rgba(150, 200, 235, .55);
+}
+
+.env-main { display: flex; align-items: center; gap: 9px; }
+.env-big {
+  font-size: 26px; line-height: 1; flex-shrink: 0;
+  filter: drop-shadow(0 2px 3px rgba(90, 70, 50, .18));
+}
+.env-text { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.env-text b { font-size: 14px; font-weight: 800; letter-spacing: .5px; }
+.env-text small { font-size: 9.5px; color: var(--ink-3); }
+.env-w {
+  font-size: 10.5px; font-weight: 700; color: var(--ink-2);
+  padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .8);
+  border: 1px solid rgba(255, 255, 255, .9); white-space: nowrap;
+}
+
+.env-effects { display: flex; gap: 5px; flex-wrap: wrap; }
+.env-effects span {
+  font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+}
+.env-effects .up { color: var(--green-deep); background: rgba(127, 176, 105, .16); }
+.env-effects .down { color: var(--red); background: rgba(217, 99, 79, .13); }
+.env-effects .flat { color: var(--ink-3); background: rgba(150, 130, 110, .12); }
+
+.env-pick { font-size: 9.5px; color: var(--ink-3); line-height: 1.5; }
+.env-rule { font-size: 9px; color: var(--ink-3); opacity: .8; font-style: italic; }
+
+/* 旧的 env-bar 保留兼容 */
+.env-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 7px 10px; margin-bottom: 8px; border-radius: var(--r-md);
+  background: linear-gradient(135deg, #F4FAEE, #EFF7FB);
+  border: 1.5px solid var(--green-line);
+  font-size: 10.5px; font-weight: 700; color: var(--ink-2);
+  box-shadow: var(--sh-1);
+}
+.env-bar .env-desc { font-weight: 500; color: var(--ink-3); font-size: 9.5px; }
+.env-bar b { font-weight: 800; font-size: 10px; padding: 1px 5px; border-radius: 5px; }
+.env-bar b.up { color: var(--green-deep); background: var(--green-soft); }
+.env-bar b.down { color: var(--red); background: var(--red-soft); }
+
+/* 种子卡的季节标记 */
+.season-tag {
+  display: inline-block; margin-left: 4px; padding: 0 4px;
+  border-radius: 4px; font-size: 8px; font-style: normal; font-weight: 800;
+  vertical-align: 1px;
+}
+.season-tag.good { color: #fff; background: var(--green); }
+.season-tag.bad { color: #fff; background: #C9A227; }
+/* 反季：更贵但难种，用紫金色区分 */
+.season-tag.pricey { color: #fff; background: linear-gradient(135deg, #B8860B, #8B5CF6); }
+
+/* 当季作物卡片高亮 */
+.seed.in-season {
+  background: linear-gradient(150deg, var(--green-soft), #F6FBF1);
+  border-color: var(--green);
+}
+/* 反季作物：低调但带一点金边，暗示值钱 */
+.seed.off-season {
+  background: linear-gradient(150deg, #FBF6FF, #FFFDF5);
+  border-color: rgba(184, 134, 11, .4);
+}
+
+/* ==========================================================================
+   季节装饰：飘落的花瓣 / 落叶 / 雪花
+   ========================================================================== */
+.season-deco {
+  position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden;
+}
+body.mode-mini .season-deco { display: none; }
+
+.season-deco i {
+  position: absolute; top: -14px;
+  width: 9px; height: 9px; border-radius: 50% 0 50% 50%;
+  opacity: 0;
+  animation: fall 9s linear infinite;
+}
+/* 春：粉色花瓣 */
+body[data-season="spring"] .season-deco i {
+  background: radial-gradient(circle at 30% 30%, #FFD6E4, #F5A8C4);
+  box-shadow: 0 0 6px rgba(248, 180, 200, .6);
+}
+/* 夏：淡金色光点 */
+body[data-season="summer"] .season-deco i {
+  background: radial-gradient(circle at 30% 30%, #FFF3C4, #FFD966);
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(255, 210, 90, .7);
+}
+/* 秋：橙褐落叶 */
+body[data-season="autumn"] .season-deco i {
+  background: radial-gradient(circle at 30% 30%, #FFC98A, #E08A3C);
+  border-radius: 50% 0 50% 0;
+  box-shadow: 0 0 5px rgba(240, 150, 60, .5);
+}
+/* 冬：白色雪花 */
+body[data-season="winter"] .season-deco i {
+  background: radial-gradient(circle at 30% 30%, #fff, #CFE6F5);
+  border-radius: 50%;
+  box-shadow: 0 0 7px rgba(200, 228, 245, .9);
+}
+
+/* 每片错开位置、时长、延迟，看起来自然 */
+.season-deco i:nth-child(1) { left: 8%;  animation-duration: 11s; animation-delay: 0s;    width: 8px;  height: 8px; }
+.season-deco i:nth-child(2) { left: 24%; animation-duration: 14s; animation-delay: 2.5s;  width: 6px;  height: 6px; }
+.season-deco i:nth-child(3) { left: 42%; animation-duration: 10s; animation-delay: 5s;    width: 9px;  height: 9px; }
+.season-deco i:nth-child(4) { left: 61%; animation-duration: 13s; animation-delay: 1.2s;  width: 7px;  height: 7px; }
+.season-deco i:nth-child(5) { left: 78%; animation-duration: 12s; animation-delay: 6.5s;  width: 8px;  height: 8px; }
+.season-deco i:nth-child(6) { left: 92%; animation-duration: 15s; animation-delay: 3.8s;  width: 6px;  height: 6px; }
+
+@keyframes fall {
+  0%   { transform: translateY(-16px) rotate(0deg);   opacity: 0; }
+  8%   { opacity: .85; }
+  70%  { opacity: .7; }
+  100% { transform: translateY(560px) rotate(240deg); opacity: 0; }
+}
+
+/* 季节感弱的形态里减少干扰 */
+body.mode-compact .season-deco i { animation-duration: 16s; opacity: .5; }
+
+/* ==========================================================================
+   今日概览：紧凑横条
+   ========================================================================== */
+.ov-strip {
+  display: flex; gap: 5px; flex-wrap: wrap;
+  padding: 8px 10px; margin-bottom: 10px;
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, var(--amber-soft), #FDFAF2);
+  border: 1.5px solid rgba(233, 167, 60, .28);
+  box-shadow: var(--sh-1);
+}
+.ov-strip.done {
+  align-items: center;
+  background: var(--green-soft); border-color: var(--green-line);
+}
+.ov-strip.done .ov-icon { font-size: 13px; color: var(--green-deep); font-weight: 800; }
+.ov-strip.done .ov-text { font-size: 10.5px; color: var(--green-deep); font-weight: 600; }
+
+.ov-chip {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 9px; border-radius: 999px;
+  font-size: 10px; font-weight: 700; color: var(--ink-2);
+  background: rgba(255, 255, 255, .9);
+  border: 1px solid rgba(233, 167, 60, .3);
+  box-shadow: 0 1px 2px rgba(90, 70, 50, .06);
+  transition: transform .14s var(--ease), background .14s, border-color .14s;
+  white-space: nowrap;
+}
+.ov-chip:hover {
+  transform: translateY(-1px); background: #fff;
+  border-color: var(--amber); box-shadow: var(--sh-1);
+}
+.ov-chip span { font-size: 11px; }
+
+/* ==========================================================================
+   牧场：动物卡片（重做）
+   ========================================================================== */
+
+.card.pet {
+  display: grid; grid-template-columns: 48px 1fr auto; gap: 10px;
+  align-items: center; padding: 10px 11px;
+}
+.card.pet.ready {
+  border-color: var(--amber);
+  background: linear-gradient(140deg, #FFFDF6, var(--amber-soft));
+  box-shadow: 0 0 0 2px rgba(233, 167, 60, .16), var(--sh-2);
+}
+
+/* 头像：动物 + 产物角标 */
+.pet-avatar {
+  position: relative; width: 46px; height: 46px; border-radius: 14px;
+  display: grid; place-items: center;
+  background: linear-gradient(160deg, #fff, var(--surface-3));
+  border: 1.5px solid var(--line-strong);
+  box-shadow: var(--sh-1);
+}
+.pa-animal { font-size: 25px; line-height: 1; }
+.pa-product {
+  position: absolute; right: -5px; bottom: -5px;
+  width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 11px;
+  background: #fff; border: 1.5px solid var(--line-strong);
+  box-shadow: 0 1px 3px rgba(90, 70, 50, .18);
+}
+
+.pet-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pet-head { display: flex; align-items: center; gap: 6px; }
+.pet-head b { font-size: 12.5px; font-weight: 800; }
+
+.mood-tag {
+  font-size: 8.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+  white-space: nowrap;
+}
+.mood-tag.good { color: #2F7A3E; background: rgba(127, 176, 105, .2); }
+.mood-tag.mid { color: #A06A10; background: rgba(233, 167, 60, .2); }
+.mood-tag.low { color: var(--red); background: rgba(217, 99, 79, .16); }
+
+/* 心情条：按心情变色 */
+.mood-bar {
+  height: 5px; border-radius: 3px; overflow: hidden;
+  background: rgba(150, 130, 110, .15);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .06);
+}
+.mood-bar i { display: block; height: 100%; border-radius: 3px; transition: width .35s var(--ease-out); }
+.mood-bar.good i { background: linear-gradient(90deg, #A8D97C, var(--green)); }
+.mood-bar.mid i { background: linear-gradient(90deg, #FFD87A, var(--amber)); }
+.mood-bar.low i { background: linear-gradient(90deg, #EE8570, var(--red)); }
+
+.pet-status { font-size: 9.5px; color: var(--ink-3); }
+.ps-product { display: inline-flex; align-items: center; gap: 3px; }
+
+/* 产出进度条：细、浅，不抢眼 */
+.prod-bar {
+  height: 3px; border-radius: 2px; overflow: hidden;
+  background: rgba(150, 130, 110, .12);
+}
+.prod-bar i {
+  display: block; height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, #B6E4FA, var(--blue));
+  transition: width .5s linear;
+}
+
+.pet-act {
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+  padding: 5px 10px; min-width: 84px; line-height: 1.25;
+}
+.pet-act span { font-size: 10px; }
+.pet-act b { font-size: 10.5px; font-weight: 800; }
+.pet-act:disabled { opacity: .8; }
+.feed-btn { font-size: 9px; padding: 3px 6px; }
+
+/* 领养列表头像 */
+.shop-avatar {
+  position: relative; width: 40px; height: 40px; border-radius: 12px;
+  display: grid; place-items: center;
+  background: linear-gradient(160deg, #fff, var(--surface-3));
+  border: 1.5px solid var(--line);
+}
+.shop-avatar span { font-size: 22px; }
+.shop-avatar i {
+  position: absolute; right: -4px; bottom: -4px;
+  width: 17px; height: 17px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 9px; font-style: normal;
+  background: #fff; border: 1px solid var(--line-strong);
+}
+.card.shop { grid-template-columns: 44px 1fr auto; }
+
+/* ==========================================================================
+   仓库 / 种子 / 兑换
+   ========================================================================== */
+.store-bar {
+  position: relative; height: 22px; border-radius: 8px; overflow: hidden;
+  background: rgba(150, 130, 110, .16);
+  border: 1.5px solid var(--line);
+  margin-bottom: 8px;
+}
+.sb-fill {
+  height: 100%; border-radius: 6px;
+  background: linear-gradient(90deg, #A8D97C, var(--green));
+  transition: width .4s var(--ease-out);
+}
+.store-bar.full .sb-fill { background: linear-gradient(90deg, #F0A080, var(--red)); }
+.sb-text {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 10px; font-weight: 800; color: var(--ink-2);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
+}
+.warn-line {
+  padding: 6px 10px; margin-bottom: 8px; border-radius: 7px;
+  background: rgba(217, 99, 79, .12); color: var(--red);
+  font-size: 10px; font-weight: 700;
+}
+.store-tools { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.store-tools .btn { flex: 1; min-width: 100px; }
+
+.card.store-row, .card.seed-row, .card.extract-row, .card.shop-item, .card.secret {
+  grid-template-columns: 40px 1fr auto;
+}
+.store-acts { display: flex; flex-direction: column; gap: 3px; }
+.store-acts .btn { font-size: 9px; padding: 3px 7px; min-width: 44px; }
+
+.q-pills { display: flex; gap: 3px; flex-wrap: wrap; margin: 2px 0; }
+.q-pill {
+  font-size: 8.5px; font-weight: 800; padding: 0 5px; border-radius: 5px;
+  color: var(--qc, #9CA3AF); background: color-mix(in srgb, var(--qc, #9CA3AF) 14%, #fff);
+  border: 1px solid color-mix(in srgb, var(--qc, #9CA3AF) 30%, #fff);
+}
+
+.gene-row {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 8.5px; color: var(--ink-3); margin: 2px 0;
+}
+.gene-bar {
+  flex: 1; height: 5px; border-radius: 3px; overflow: hidden;
+  background: rgba(150, 130, 110, .15);
+}
+.gene-bar i {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, #C4B5FD, #8B5CF6);
+}
+.gene-bonus { font-weight: 800; color: #7C3AED; }
+
+.extract-btns { display: flex; flex-direction: column; gap: 3px; }
+.extract-btns .btn { font-size: 8.5px; padding: 3px 6px; }
+
+.card.shop-item.ready {
+  border-color: var(--green);
+  background: linear-gradient(140deg, var(--green-soft), #F8FCF4);
+}
+.need-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 3px; font-size: 8.5px; }
+.need-row span {
+  padding: 1px 5px; border-radius: 5px;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2);
+}
+.need-row span.lack { opacity: .5; }
+
+.card.secret.found {
+  background: linear-gradient(140deg, #F5F0FF, #F0F9FF);
+  border-color: rgba(168, 85, 247, .35);
+}
+.secret-kind {
+  font-size: 8px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+  background: var(--surface-2); color: var(--ink-3); border: 1px solid var(--line);
+}
+
+/* 稀有度标识 */
+.rarity-tag {
+  display: inline-block; margin-left: 5px; padding: 0 5px;
+  font-size: 8px; font-style: normal; font-weight: 800;
+  border-radius: 4px; vertical-align: 1px;
+}
+.rarity-tag.common { color: #6B7280; background: rgba(107, 114, 128, .12); }
+.rarity-tag.rare { color: #2563EB; background: rgba(37, 99, 235, .12); }
+.rarity-tag.epic { color: #7C3AED; background: rgba(124, 58, 237, .14); }
+
+.card.shop-item.rarity-rare { border-color: rgba(37, 99, 235, .3); }
+.card.shop-item.rarity-epic {
+  border-color: rgba(124, 58, 237, .4);
+  background: linear-gradient(140deg, #FAF5FF, #F8FBFF);
+}
+.card.shop-item.rarity-epic.ready {
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, .16), var(--sh-2);
+}
+.card.shop-item.bought { opacity: .45; filter: grayscale(.6); }
+
+/* 浇水 / 冻结标记 */
+.watered-mark {
+  position: absolute; top: 2px; left: 2px; font-size: 8px;
+  font-style: normal; line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .4));
+}
+/* 降雪冻结：蓝调 + 霜花 */
+.plot.frozen { filter: saturate(.55) brightness(1.05) hue-rotate(-12deg); }
+.plot.frozen::after {
+  content: '❄'; position: absolute; right: 3px; bottom: 12px;
+  font-size: 9px; color: #BFE3F5; opacity: .9;
+  text-shadow: 0 0 4px rgba(190, 227, 245, .8);
+}
+/* 浇水按钮 */
+.water-btn {
+  background: linear-gradient(165deg, #E3F4FF, #D0EBFF);
+  border-color: rgba(56, 152, 236, .35);
+  color: #1E6FA8;
+}
+.water-btn:hover:not(:disabled) {
+  background: linear-gradient(165deg, #D5EEFF, #C2E4FF);
+  border-color: var(--blue);
+}
+
+/* ==========================================================================
+   订单 / 品质 / 预报
+   ========================================================================== */
+.card.order { grid-template-columns: 40px 1fr auto; }
+.card.order.done { opacity: .5; }
+.card.order.ready {
+  border-color: var(--green);
+  background: linear-gradient(140deg, var(--green-soft), #F8FCF4);
+}
+.order-icon { font-size: 24px; text-align: center; }
+.order-reward {
+  display: inline-block; margin-top: 2px;
+  font-size: 10px; font-weight: 800; color: var(--amber-deep);
+}
+
+.quality-box {
+  display: flex; flex-direction: column; gap: 5px;
+  padding: 10px 12px; border-radius: var(--r-md);
   background: var(--surface-2); border: 1.5px solid var(--line);
-  transition: transform .15s var(--ease), box-shadow .15s, border-color .15s, background .15s;
 }
-.seed:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--sh-2); background: #fff; }
-.seed span { grid-row: 1 / 3; font-size: 22px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .15)); }
-.seed b { font-size: 12px; font-weight: 700; }
-.seed small { font-size: 9.5px; color: var(--ink-3); line-height: 1.4; }
-.seed.on {
-  border-color: var(--green); background: var(--green-soft);
-  box-shadow: 0 0 0 2px rgba(127, 176, 105, .18), var(--sh-1);
+.q-row { display: grid; grid-template-columns: 62px 1fr 42px; gap: 8px; align-items: center; }
+.q-name { font-size: 10px; font-weight: 700; }
+.q-bar { height: 6px; border-radius: 3px; background: rgba(150, 130, 110, .15); overflow: hidden; }
+.q-bar i { display: block; height: 100%; border-radius: 3px; transition: width .4s var(--ease-out); }
+.q-pct { font-size: 9.5px; font-weight: 700; color: var(--ink-3); text-align: right; }
+
+.forecast { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.fc-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 4px; border-radius: var(--r-md);
+  background: var(--surface-2); border: 1.5px solid var(--line);
+  box-shadow: var(--sh-1);
 }
-.seed.locked { filter: grayscale(1); opacity: .55; }
+.fc-label { font-size: 9px; color: var(--ink-3); font-weight: 700; }
+.fc-icon { font-size: 22px; line-height: 1; }
+.fc-name { font-size: 10.5px; font-weight: 800; color: var(--ink-2); }
+.fc-item small { font-size: 8px; color: var(--ink-3); text-align: center; line-height: 1.3; }
 
-.list { display: flex; flex-direction: column; gap: 7px; }
+/* ==========================================================================
+   农场扩建 / 每日挑战
+   ========================================================================== */
+.card.expansion.owned {
+  background: linear-gradient(140deg, var(--green-soft), #F7FBF3);
+  border-color: var(--green-line);
+}
+.card.expansion.owned .pet-icon { filter: none; }
+.card.expansion.locked { opacity: .6; filter: grayscale(.6); }
 
-.card {
-  display: grid; grid-template-columns: 36px 1fr auto; gap: 9px; align-items: center;
+.card.challenge {
+  border-color: rgba(168, 85, 247, .35);
+  background: linear-gradient(140deg, #FAF5FF, #F8FBFF);
+}
+.card.challenge.ready {
+  border-color: #A855F7;
+  box-shadow: 0 0 0 2px rgba(168, 85, 247, .18), var(--sh-2);
+}
+.card.challenge .bar i { background: linear-gradient(90deg, #C4B5FD, #A855F7); }
+
+/* ==========================================================================
+   垃圾回收站
+   ========================================================================== */
+.recycle-summary {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 9px;
+}
+.rs-item {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 10px 4px; border-radius: var(--r-md);
+  background: linear-gradient(165deg, var(--green-soft), #F7FBF3);
+  border: 1.5px solid var(--green-line); box-shadow: var(--sh-1);
+}
+.rs-item b { font-size: 17px; font-weight: 800; color: var(--green-deep); }
+.rs-item small { font-size: 9px; color: var(--ink-3); }
+
+.recycle-hint {
+  padding: 8px 11px; margin-bottom: 9px; border-radius: var(--r-sm);
+  background: var(--amber-soft); border: 1px solid rgba(220, 190, 130, .3);
+  font-size: 9.5px; color: var(--ink-2); line-height: 1.5;
+}
+
+.card.trash.empty { opacity: .5; filter: grayscale(.7); }
+.fert-list { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* ==========================================================================
+   存档管理
+   ========================================================================== */
+.save-summary {
+  display: flex; flex-direction: column; gap: 1px;
   padding: 9px 11px; border-radius: var(--r-md);
   background: var(--surface-2); border: 1.5px solid var(--line);
   box-shadow: var(--sh-1);
-  transition: box-shadow .18s, border-color .18s, transform .18s var(--ease);
 }
-.card:hover { box-shadow: var(--sh-2); }
-.card.locked { filter: grayscale(.85); opacity: .62; }
-.card.away { opacity: .8; }
-.card.land { grid-template-columns: 14px 1fr auto; }
-.card.ready {
+.save-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 4px 0; font-size: 11px;
+  border-bottom: 1px dashed rgba(150, 130, 110, .14);
+}
+.save-row:last-child { border-bottom: 0; }
+.save-row span { color: var(--ink-3); }
+.save-row b { font-weight: 800; color: var(--ink); }
+
+.save-actions { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.save-actions small { font-size: 9px; color: var(--ink-3); line-height: 1.5; }
+
+/* 备份 / 恢复 分栏 */
+.save-tabs {
+  display: flex; gap: 4px; margin: 10px 0 8px;
+  padding: 3px; border-radius: 999px;
+  background: var(--surface-3);
+}
+.save-tab {
+  flex: 1; padding: 6px 0; border-radius: 999px;
+  font-size: 11px; font-weight: 700; color: var(--ink-3);
+  transition: all .16s var(--ease);
+}
+.save-tab.on {
+  background: linear-gradient(180deg, #93C77C, var(--green));
+  color: #fff; box-shadow: 0 1px 0 var(--green-deep), 0 2px 6px rgba(92, 143, 74, .26);
+  text-shadow: 0 1px 1px rgba(60, 100, 40, .22);
+}
+.save-tab:hover:not(.on) { color: var(--ink-2); }
+
+.save-code-box { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.save-code-box textarea,
+.import-box {
+  width: 100%; min-height: 68px; max-height: 120px; resize: vertical;
+  padding: 8px 9px; border-radius: var(--r-sm);
+  border: 1.5px solid var(--line-strong); background: #fff;
+  font-family: ui-monospace, Consolas, monospace; font-size: 9px; line-height: 1.5;
+  color: var(--ink-2); word-break: break-all;
+  box-shadow: inset 0 1px 2px rgba(90, 70, 50, .06);
+}
+.save-code-box textarea:focus,
+.import-box:focus { outline: 2px solid var(--green); outline-offset: -1px; }
+
+/* 图鉴奖励卡片 */
+.card.codex-reward.ready {
   border-color: var(--amber);
   box-shadow: 0 0 0 2px rgba(233, 167, 60, .18), var(--sh-1);
 }
-.card.done { opacity: .55; }
-
-.pet-icon { font-size: 24px; text-align: center; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .12)); }
-.pet-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pet-body b { font-size: 12px; font-weight: 700; }
-.pet-body small { font-size: 10px; color: var(--ink-3); line-height: 1.4; }
-.pet-body em { font-style: normal; font-size: 10px; color: var(--green-deep); font-weight: 800; }
-.pet-actions { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
-
-.bar.mood { width: 100%; background: rgba(150, 130, 110, .18); height: 4px; margin: 2px 0; }
-.bar.mood i { background: linear-gradient(90deg, #FFC0CB, #F291A8); }
-
-.soil-dot {
-  width: 13px; height: 13px; border-radius: 4px; display: inline-block;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18), 0 1px 2px rgba(0, 0, 0, .12);
-}
-.soil-legends { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 6px; margin-bottom: 9px; }
-.soil-legend {
-  display: grid; grid-template-columns: 15px 1fr; grid-template-rows: auto auto;
-  column-gap: 6px; align-items: center; padding: 6px 9px;
-  border-radius: var(--r-sm); background: var(--surface-2); border: 1.5px solid var(--line);
-}
-.soil-legend .soil-dot { grid-row: 1 / 3; }
-.soil-legend b { font-size: 11px; font-weight: 700; }
-.soil-legend small { font-size: 9px; color: var(--ink-3); }
 
 /* ==========================================================================
-   按钮
+   随机事件弹窗 / 节日横幅
    ========================================================================== */
-.btn {
-  padding: 6px 12px; border-radius: 10px;
-  font-size: 11.5px; font-weight: 700; white-space: nowrap;
-  background: linear-gradient(180deg, #FFFFFF, var(--surface-3));
-  border: 1.5px solid var(--line-strong); color: var(--ink);
-  box-shadow: var(--sh-1), inset 0 1px 0 #fff;
-  transition: transform .12s var(--ease), box-shadow .15s, background .15s, border-color .15s;
+.event-modal {
+  position: fixed; left: 50%; top: 50%;
+  transform: translate(-50%, -50%) scale(.94);
+  width: calc(100% - 32px); max-width: 380px;
+  max-height: calc(100vh - 44px); overflow-y: auto;
+  padding: 18px 18px 16px; border-radius: var(--r-lg);
+  background: linear-gradient(165deg, #FFFDF8, #FBF7EF);
+  border: 1.5px solid var(--line-strong);
+  box-shadow: 0 18px 48px rgba(90, 70, 50, .28), 0 2px 8px rgba(0, 0, 0, .08);
+  opacity: 0; pointer-events: none; z-index: 60;
+  transition: opacity .24s var(--ease-out), transform .24s var(--ease-out);
 }
-.btn:not(:disabled):hover {
-  background: #fff; border-color: rgba(90, 70, 50, .26);
-  box-shadow: var(--sh-2), inset 0 1px 0 #fff;
-  transform: translateY(-1px);
+.event-modal.show {
+  opacity: 1; pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
 }
-.btn:not(:disabled):active { transform: translateY(0) scale(.985); box-shadow: var(--sh-1); }
-
-.btn.primary {
-  background: linear-gradient(180deg, #93C77C, var(--green));
-  border-color: var(--green-deep); color: #fff;
-  text-shadow: 0 1px 1px rgba(60, 100, 40, .28);
-  box-shadow: 0 2px 0 var(--green-deep), 0 3px 8px rgba(92, 143, 74, .28), inset 0 1px 0 rgba(255, 255, 255, .32);
-}
-.btn.primary:not(:disabled):hover {
-  background: linear-gradient(180deg, #A2D38A, #86BA6E);
-  box-shadow: 0 2px 0 var(--green-deep), 0 5px 14px rgba(92, 143, 74, .34), inset 0 1px 0 rgba(255, 255, 255, .38);
-}
-.btn.primary:not(:disabled):active { box-shadow: 0 1px 0 var(--green-deep), inset 0 1px 0 rgba(255, 255, 255, .2); }
-
-.btn.small { padding: 4px 8px; font-size: 10px; border-radius: 8px; }
-.btn.wide { width: 100%; padding: 10px; }
-.btn.big { font-size: 13px; padding: 12px; border-radius: var(--r-md); }
-.btn small { display: block; font-size: 9px; font-weight: 600; opacity: .82; margin-top: 1px; }
-
-.packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 9px; }
-
-/* 动态列表 */
-.feed { list-style: none; display: flex; flex-direction: column; gap: 4px; }
-.feed li {
-  font-size: 11px; display: flex; justify-content: space-between; gap: 10px;
-  padding: 6px 10px; border-radius: var(--r-sm);
-  background: var(--surface-2); border: 1px solid var(--line);
-}
-.feed time { color: var(--ink-3); font-size: 9.5px; white-space: nowrap; }
-
-/* 统计条 */
-.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 7px; margin-top: 15px; }
-.stat {
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 9px 4px; border-radius: var(--r-md);
-  background: linear-gradient(170deg, var(--green-soft), #F7FBF3);
-  border: 1.5px solid var(--green-line);
+.ev-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ev-icon {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: grid; place-items: center; font-size: 26px;
+  background: linear-gradient(160deg, #fff, var(--surface-3));
+  border: 1.5px solid var(--line-strong);
   box-shadow: var(--sh-1);
 }
-.stat b { font-size: 15px; font-weight: 800; color: var(--green-deep); }
-.stat small { font-size: 9px; color: var(--ink-3); text-align: center; line-height: 1.3; }
+.ev-head h3 { font-size: 15px; font-weight: 800; }
+.ev-head small { font-size: 9.5px; color: var(--ink-3); }
+.ev-desc {
+  font-size: 11.5px; line-height: 1.65; color: var(--ink-2);
+  margin-bottom: 14px; padding: 10px 12px; border-radius: var(--r-sm);
+  background: rgba(233, 167, 60, .1); border: 1px solid rgba(233, 167, 60, .22);
+}
+.ev-choices { display: flex; flex-direction: column; gap: 7px; }
+.ev-choices .btn { font-size: 11px; padding: 9px 12px; }
+
+.festival-banner {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 12px; margin-bottom: 10px; border-radius: var(--r-md);
+  background: linear-gradient(135deg, #FFF0F5, #FFF8E8);
+  border: 1.5px solid rgba(240, 160, 190, .4);
+  box-shadow: var(--sh-1);
+}
+.fb-icon { font-size: 22px; }
+.fb-text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.fb-text b { font-size: 12px; font-weight: 800; color: #C2456E; }
+.fb-text small { font-size: 9px; color: var(--ink-3); }
+.fb-done {
+  font-size: 9.5px; font-weight: 800; color: var(--ink-3);
+  padding: 2px 8px; border-radius: 5px; background: rgba(150, 130, 110, .12);
+}
+.festival-banner .btn { font-size: 9.5px; padding: 5px 10px; white-space: nowrap; }
 
 /* ==========================================================================
    管家页
@@ -1594,8 +1594,8 @@ h3.sub {
   -webkit-overflow-scrolling: touch;
 }
 .subtabs::-webkit-scrollbar { display: none; }
-.subtab { flex: 0 0 auto; }
 .subtab {
+  flex: 0 0 auto;
   position: relative; padding: 5px 11px; border-radius: 999px;
   font-size: 11px; font-weight: 700; color: var(--ink-3);
   background: var(--surface-3); border: 1.5px solid transparent;
@@ -1841,8 +1841,7 @@ h3.sub {
   backdrop-filter: blur(8px);
 }
 /* toast 是窄提示条，welcome 是面板，样式在下文单独覆盖 */
-.toast { max-width: 88%; }
-.toast { top: 10px; }
+.toast { max-width: 88%; top: 10px; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.good { background: linear-gradient(180deg, #6FA55C, var(--green-deep)); }
 .toast.bad { background: linear-gradient(180deg, #E87763, var(--red)); }
